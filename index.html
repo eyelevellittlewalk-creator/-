@@ -11,6 +11,9 @@
   button { width: 48%; padding: 16px; font-size: 20px; border: 0; border-radius: 8px; color: #fff; }
   button:disabled { opacity: .4; }
   #in { background: #1a7f37; } #out { background: #b42318; }
+  #send { background: #0969da; width: 100%; }
+  details { margin: 16px 0; text-align: left; } summary { font-size: 18px; padding: 8px 0; }
+  label { display: block; margin-bottom: 4px; }
 </style>
 </head>
 <body>
@@ -20,6 +23,14 @@
 <video id="video" autoplay playsinline muted></video>
 <p><button id="in" disabled>เข้างาน</button> <button id="out" disabled>ออกงาน</button></p>
 <h3 id="msg">กำลังโหลด...</h3>
+<details>
+  <summary>แจ้งลา (ใช้ชื่อและ PIN ด้านบน)</summary>
+  <select id="ltype"><option>ลาป่วย</option><option>ลากิจ</option></select>
+  <label>ตั้งแต่วันที่ <input id="from" type="date"></label>
+  <label>ถึงวันที่ <input id="to" type="date"></label>
+  <input id="reason" placeholder="เหตุผล / อาการ">
+  <button id="send" disabled>ส่งใบลา</button>
+</details>
 <img id="preview" hidden alt="รูปล่าสุด">
 <small id="dev"></small>
 
@@ -39,16 +50,32 @@ function getDeviceId() {
 async function init() {
   $("dev").textContent = "รหัสเครื่อง: " + getDeviceId();
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
-    $("video").srcObject = stream;
-  } catch (e) { $("msg").textContent = "เปิดกล้องไม่ได้ กรุณากดอนุญาตกล้อง"; return; }
-  try {
     const d = await (await fetch(API)).json();
     offset = d.serverTime - Date.now();
     d.employees.forEach(n => $("name").add(new Option(n, n)));
   } catch (e) { $("msg").textContent = "เชื่อมต่อระบบไม่ได้ ตรวจสอบ URL"; return; }
+  $("send").disabled = false;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+    $("video").srcObject = stream;
+  } catch (e) { $("msg").textContent = "เปิดกล้องไม่ได้ กรุณากดอนุญาตกล้อง (แจ้งลาได้ตามปกติ)"; return; }
   $("msg").textContent = "พร้อมลงเวลา";
   $("in").disabled = $("out").disabled = false;
+}
+
+async function sendLeave() {
+  const pin = $("pin").value, from = $("from").value, to = $("to").value || from;
+  if (!pin || !from) { $("msg").textContent = "ใส่ PIN และวันที่ก่อน"; return; }
+  $("send").disabled = true;
+  $("msg").textContent = "กำลังส่งใบลา...";
+  try {
+    const res = await (await fetch(API, { method: "POST", body: JSON.stringify(
+      { action: "leave", name: $("name").value, pin, from, to,
+        leaveType: $("ltype").value, reason: $("reason").value }) })).json();
+    $("msg").textContent = res.message;
+    if (res.status === "success") $("pin").value = $("from").value = $("to").value = $("reason").value = "";
+  } catch (e) { $("msg").textContent = "ส่งไม่สำเร็จ ลองใหม่อีกครั้ง"; }
+  $("send").disabled = false;
 }
 
 async function clock(type) {
@@ -84,6 +111,7 @@ async function clock(type) {
 
 $("in").onclick = () => clock("IN");
 $("out").onclick = () => clock("OUT");
+$("send").onclick = sendLeave;
 init();
 </script>
 </body>
