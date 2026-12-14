@@ -5,113 +5,267 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ลงเวลาครู</title>
 <style>
-  body { font-family: sans-serif; max-width: 480px; margin: 20px auto; padding: 0 12px; text-align: center; }
-  video, img, select, input { width: 100%; box-sizing: border-box; border-radius: 8px; }
-  select, input { padding: 12px; font-size: 18px; margin-bottom: 8px; }
-  button { width: 48%; padding: 16px; font-size: 20px; border: 0; border-radius: 8px; color: #fff; }
+  body { font-family: sans-serif; max-width: 640px; margin: 12px auto; padding: 0 10px; }
+  video, #preview { width: 100%; border-radius: 8px; }
+  select, input, button { font-size: 16px; padding: 10px; border-radius: 8px; border: 1px solid #bbb; box-sizing: border-box; }
+  .full, .full select, .full input, .full button { width: 100%; margin-bottom: 8px; }
+  button { background: #0969da; color: #fff; border: 0; cursor: pointer; }
   button:disabled { opacity: .4; }
-  #in { background: #1a7f37; } #out { background: #b42318; }
-  #send { background: #0969da; width: 100%; }
-  details { margin: 16px 0; text-align: left; } summary { font-size: 18px; padding: 8px 0; }
-  label { display: block; margin-bottom: 4px; }
+  .green { background: #1a7f37; } .red { background: #b42318; } .gray { background: #6e7781; }
+  nav { display: flex; gap: 4px; margin: 8px 0; }
+  nav button { flex: 1; background: #eee; color: #222; padding: 10px 2px; }
+  nav button.on { background: #0969da; color: #fff; }
+  .two { display: flex; gap: 8px; } .two > * { flex: 1; min-width: 0; }
+  .big { font-size: 20px; padding: 16px; }
+  #msg { text-align: center; min-height: 24px; font-weight: bold; }
+  .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; font-size: 11px; }
+  .cal div { border: 1px solid #ddd; border-radius: 4px; padding: 2px; min-height: 56px; white-space: pre-line; overflow-wrap: anywhere; }
+  .cal .h { min-height: 0; text-align: center; font-weight: bold; }
+  .cal .e { border: 0; }
+  .g { background: #d9ead3; } .o { background: #fce5cd; } .r { background: #f4cccc; } .b { background: #cfe2f3; } .x { background: #efefef; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: center; }
+  td, th { border: 1px solid #ddd; padding: 4px; }
+  .item { display: flex; gap: 6px; align-items: center; border-bottom: 1px solid #eee; padding: 6px 0; font-size: 14px; }
+  .item span, .item input { flex: 1; min-width: 0; }
+  .item button { padding: 8px 10px; font-size: 14px; }
+  h4 { margin: 16px 0 6px; }
 </style>
 </head>
 <body>
-<h2>ลงเวลาครู</h2>
-<select id="name"></select>
-<input id="pin" type="password" inputmode="numeric" placeholder="PIN">
-<video id="video" autoplay playsinline muted></video>
-<p><button id="in" disabled>เข้างาน</button> <button id="out" disabled>ออกงาน</button></p>
-<h3 id="msg">กำลังโหลด...</h3>
-<details>
-  <summary>แจ้งลา (ใช้ชื่อและ PIN ด้านบน)</summary>
-  <select id="ltype"><option>ลาป่วย</option><option>ลากิจ</option></select>
-  <label>ตั้งแต่วันที่ <input id="from" type="date"></label>
-  <label>ถึงวันที่ <input id="to" type="date"></label>
-  <input id="reason" placeholder="เหตุผล / อาการ">
-  <button id="send" disabled>ส่งใบลา</button>
-</details>
-<img id="preview" hidden alt="รูปล่าสุด">
-<small id="dev"></small>
+<div class="full"><select id="name"></select><input id="pin" type="password" inputmode="numeric" placeholder="PIN"></div>
+<nav>
+  <button data-tab="clock" class="on">ลงเวลา</button>
+  <button data-tab="req">ลา/สลับ</button>
+  <button data-tab="me">สรุปของฉัน</button>
+  <button data-tab="boss">ผู้จัดการ</button>
+</nav>
+<div id="msg">กำลังโหลด...</div>
 
+<section id="clock">
+  <video id="video" autoplay playsinline muted></video>
+  <p class="two"><button id="in" class="green big" disabled>เข้างาน</button><button id="out" class="red big" disabled>ออกงาน</button></p>
+  <img id="preview" hidden alt="รูปล่าสุด">
+  <small id="dev"></small>
+</section>
+
+<section id="req" hidden>
+  <h4>แจ้งลา</h4>
+  <div class="full">
+    <select id="ltype"><option>ลาป่วย</option><option>ลากิจ</option></select>
+    <label>ตั้งแต่ <input id="from" type="date"></label>
+    <label>ถึง <input id="to" type="date"></label>
+    <input id="reason" placeholder="เหตุผล / อาการ">
+    <button id="send">ส่งใบลา</button>
+  </div>
+  <h4>ขอสลับวันหยุด</h4>
+  <div class="full">
+    <label>วันทำงานที่ขอหยุด <input id="soff" type="date"></label>
+    <label>วันหยุดที่จะมาทำแทน <input id="swork" type="date"></label>
+    <button id="sswap">ส่งคำขอสลับ</button>
+  </div>
+</section>
+
+<section id="me" hidden>
+  <div class="two"><input id="month" type="month"><button id="loadMe">ดูสรุป</button></div>
+  <div id="meView"></div>
+</section>
+
+<section id="boss" hidden>
+  <div class="two"><select id="target"></select><input id="bmonth" type="month"><button id="loadBoss">โหลด</button></div>
+  <div id="bossView"></div>
+</section>
+
+<script src="config.js"></script>
 <script>
-// ===== วาง Web app URL (ลงท้าย /exec) ตรงนี้ =====
-const API = "https://script.google.com/macros/s/AKfycbzcaUHFH3JWNVnYlrcz4bm4IH4d-mX9myVgz0rTrboj4XRwOJiNX8MZivM8g1SKkOiJ/exec";
-
 const $ = id => document.getElementById(id);
-let offset = 0;
+const DOW = ["จ", "อ", "พ", "พฤ", "ศ", "ส", "อา"];
+let offset = 0, camera = false;
+
+// สร้าง element โดยใส่ข้อความแบบ textContent เสมอ
+function el(tag, props, ...kids) {
+  const e = Object.assign(document.createElement(tag), props || {});
+  e.append(...kids);
+  return e;
+}
+const say = t => $("msg").textContent = t;
 
 function getDeviceId() {
   let id = localStorage.getItem("deviceId");
   if (!id) { id = crypto.randomUUID(); localStorage.setItem("deviceId", id); }
   return id;
 }
+const getIp = () => fetch("https://api.ipify.org?format=json")
+  .then(r => r.json()).then(d => d.ip).catch(() => "unknown");
+
+async function call(body) {
+  if (!$("pin").value) { say("ใส่ PIN ก่อน"); return null; }
+  say("กำลังทำงาน...");
+  document.body.style.cursor = "wait";
+  try {
+    const res = await (await fetch(API, { method: "POST", body: JSON.stringify(
+      Object.assign({ name: $("name").value, pin: $("pin").value }, body)) })).json();
+    say(res.message);
+    return res.status === "success" ? res : null;
+  } catch (e) { say("เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง"); return null; }
+  finally { document.body.style.cursor = ""; }
+}
 
 async function init() {
+  const now = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Bangkok" });
+  $("month").value = $("bmonth").value = now.slice(0, 7);
   $("dev").textContent = "รหัสเครื่อง: " + getDeviceId();
   try {
     const d = await (await fetch(API)).json();
     offset = d.serverTime - Date.now();
-    d.employees.forEach(n => $("name").add(new Option(n, n)));
-  } catch (e) { $("msg").textContent = "เชื่อมต่อระบบไม่ได้ ตรวจสอบ URL"; return; }
-  $("send").disabled = false;
+    d.employees.forEach(n => { $("name").add(new Option(n, n)); $("target").add(new Option(n, n)); });
+  } catch (e) { say("เชื่อมต่อระบบไม่ได้ ตรวจสอบ URL ใน config.js"); return; }
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
-    $("video").srcObject = stream;
-  } catch (e) { $("msg").textContent = "เปิดกล้องไม่ได้ กรุณากดอนุญาตกล้อง (แจ้งลาได้ตามปกติ)"; return; }
-  $("msg").textContent = "พร้อมลงเวลา";
+    $("video").srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+    camera = true;
+  } catch (e) { say("เปิดกล้องไม่ได้ กรุณากดอนุญาตกล้อง"); return; }
+  say("พร้อมลงเวลา");
   $("in").disabled = $("out").disabled = false;
-}
-
-async function sendLeave() {
-  const pin = $("pin").value, from = $("from").value, to = $("to").value || from;
-  if (!pin || !from) { $("msg").textContent = "ใส่ PIN และวันที่ก่อน"; return; }
-  $("send").disabled = true;
-  $("msg").textContent = "กำลังส่งใบลา...";
-  try {
-    const res = await (await fetch(API, { method: "POST", body: JSON.stringify(
-      { action: "leave", name: $("name").value, pin, from, to,
-        leaveType: $("ltype").value, reason: $("reason").value }) })).json();
-    $("msg").textContent = res.message;
-    if (res.status === "success") $("pin").value = $("from").value = $("to").value = $("reason").value = "";
-  } catch (e) { $("msg").textContent = "ส่งไม่สำเร็จ ลองใหม่อีกครั้ง"; }
-  $("send").disabled = false;
 }
 
 async function clock(type) {
-  const v = $("video"), name = $("name").value, pin = $("pin").value;
-  if (!pin) { $("msg").textContent = "ใส่ PIN ก่อน"; return; }
-  if (!v.videoWidth) { $("msg").textContent = "กล้องยังไม่พร้อม"; return; }
+  const v = $("video"), name = $("name").value;
+  if (!camera || !v.videoWidth) { say("กล้องยังไม่พร้อม"); return; }
   $("in").disabled = $("out").disabled = true;
-  $("msg").textContent = "กำลังบันทึก...";
-  try {
-    const c = document.createElement("canvas");
-    c.width = v.videoWidth; c.height = v.videoHeight;
-    const g = c.getContext("2d");
-    g.drawImage(v, 0, 0);
-    const time = new Date(Date.now() + offset).toLocaleString("th-TH", { timeZone: "Asia/Bangkok" });
-    g.fillStyle = "rgba(0,0,0,.6)"; g.fillRect(0, c.height - 40, c.width, 40);
-    g.fillStyle = "#fff"; g.font = "20px sans-serif";
-    g.fillText(name + " | " + type + " | " + time, 10, c.height - 13);
-    const image = c.toDataURL("image/jpeg", 0.8);
-
-    const ip = await fetch("https://api.ipify.org?format=json")
-      .then(r => r.json()).then(d => d.ip).catch(() => "unknown");
-    const res = await (await fetch(API, { method: "POST", body: JSON.stringify(
-      { name, type, pin, ip, image, deviceId: getDeviceId() }) })).json();
-
-    if (res.status === "success") {
-      $("msg").textContent = "บันทึกแล้ว: " + res.message;
-      $("preview").src = image; $("preview").hidden = false;
-      $("pin").value = "";
-    } else $("msg").textContent = res.message;
-  } catch (e) { $("msg").textContent = "ส่งไม่สำเร็จ ลองใหม่อีกครั้ง"; }
+  const c = el("canvas", { width: v.videoWidth, height: v.videoHeight });
+  const g = c.getContext("2d");
+  g.drawImage(v, 0, 0);
+  const time = new Date(Date.now() + offset).toLocaleString("th-TH", { timeZone: "Asia/Bangkok" });
+  g.fillStyle = "rgba(0,0,0,.6)"; g.fillRect(0, c.height - 40, c.width, 40);
+  g.fillStyle = "#fff"; g.font = "20px sans-serif";
+  g.fillText(name + " | " + type + " | " + time, 10, c.height - 13);
+  const image = c.toDataURL("image/jpeg", 0.8);
+  const res = await call({ type, image, ip: await getIp(), deviceId: getDeviceId() });
+  if (res) {
+    say("บันทึกแล้ว: " + res.message);
+    $("preview").src = image; $("preview").hidden = false;
+    $("pin").value = "";
+  }
   $("in").disabled = $("out").disabled = false;
 }
 
+function calendar(v) {
+  const cal = el("div", { className: "cal" }, ...DOW.map(d => el("div", { className: "h" }, d)));
+  for (let i = 1; i < v.first; i++) cal.append(el("div", { className: "e" }));
+  v.days.forEach(d => {
+    const cell = el("div", { className: d.color }, [d.day, ...d.lines].join("\n"));
+    d.photos.forEach(p => {
+      if (/^https:\/\/drive\.google\.com\//.test(p.url))
+        cell.append(el("br"), el("a", { href: p.url, target: "_blank", rel: "noopener" }, "รูป" + (p.type === "IN" ? "เข้า" : "ออก")));
+    });
+    cal.append(cell);
+  });
+  return cal;
+}
+function table(list) {
+  const row = (tag, cells) => el("tr", null, ...cells.map(c => el(tag, null, String(c))));
+  return el("table", null, row("th", ["ชื่อ", "มา", "สาย", "ออกก่อน", "ขาด", "ป่วย", "กิจ"]),
+    ...list.map(x => { const t = x.totals; return row("td", [x.name, t.work, t.late, t.early, t.absent, t.sick, t.personal]); }));
+}
+
+async function loadMe() {
+  const res = await call({ action: "me", month: $("month").value });
+  if (!res) return;
+  $("meView").replaceChildren(el("h4", null, res.data.name + " " + res.data.month), table([res.data]), el("p"), calendar(res.data));
+  say("");
+}
+
+async function send(body, message) {
+  if (message && !confirm(message)) return;
+  const res = await call(body);
+  if (res) { const text = res.message; await loadBoss(); say(text); }
+}
+const btn = (text, cls, fn) => el("button", { className: cls, onclick: fn }, text);
+const item = (...kids) => el("div", { className: "item" }, ...kids);
+const none = list => list.length ? list : [el("small", null, "ไม่มีรายการ")];
+
+async function loadBoss() {
+  const res = await call({ action: "admin", target: $("target").value, month: $("bmonth").value });
+  if (!res) { $("bossView").replaceChildren(); return; }
+  const d = res.data;
+  say("");
+
+  const pending = (list, kind) => list.map(x => item(el("span", null, x.name + ": " + x.text),
+    btn("อนุมัติ", "green", () => send({ action: "decide", kind, row: x.row, key: x.key, approve: true })),
+    btn("ไม่", "red", () => send({ action: "decide", kind, row: x.row, key: x.key, approve: false }))));
+  const removable = (list, kind, label) => list.map(x => item(el("span", null, label(x)),
+    btn("ลบ", "gray", () => send({ action: "delete", kind, row: x.row, key: x.key }, "ลบ " + label(x) + " ?"))));
+
+  const who = el("select", null, ...d.people.map(p => new Option(p.name, p.name)));
+  const off = el("input", { type: "date" }), work = el("input", { type: "date" });
+  const hfrom = el("input", { type: "date" }), hto = el("input", { type: "date" });
+  const hname = el("input", { placeholder: "ชื่อวันหยุด" });
+  const ips = el("input", { value: d.settings.ips });
+  const grace = el("input", { type: "number", min: 0, value: d.settings.grace });
+  const personal = el("input", { type: "number", min: 0, value: d.settings.personal });
+
+  $("bossView").replaceChildren(
+    el("h4", null, "ใบลารออนุมัติ"), ...none(pending(d.leaves, "leave")),
+    el("h4", null, "คำขอสลับวันรออนุมัติ"), ...none(pending(d.swapRequests, "swap")),
+    el("h4", null, "สรุปทั้งทีม " + d.view.month), table(d.team),
+    el("h4", null, "ปฏิทินของ " + d.view.name), calendar(d.view),
+
+    el("h4", null, "สลับวันหยุดให้ครู"),
+    el("div", { className: "full" }, who,
+      el("label", null, "หยุดวันที่ ", off), el("label", null, "มาทำแทนวันที่ ", work),
+      btn("บันทึกการสลับ", "", () => send({ action: "addSwap", target: who.value, off: off.value, work: work.value }))),
+    ...removable(d.swaps, "swap", x => x.name + ": " + x.text),
+
+    el("h4", null, "วันหยุดร้าน"),
+    el("div", { className: "full" }, el("label", null, "ตั้งแต่ ", hfrom), el("label", null, "ถึง ", hto), hname,
+      btn("เพิ่มวันหยุด", "", () => send({ action: "addHoliday", from: hfrom.value, to: hto.value, label: hname.value }))),
+    ...removable(d.holidays, "holiday", x => x.date + " " + x.name),
+
+    el("h4", null, "วันหยุดประจำ (จ=1 ... อา=7)"),
+    ...d.people.map(p => {
+      const input = el("input", { value: p.off });
+      return item(el("span", null, p.name), input,
+        btn("บันทึก", "", () => send({ action: "weekly", target: p.name, off: input.value })));
+    }),
+
+    el("h4", null, "เครื่องที่ใช้ลงเวลา"),
+    ...none(d.devices.map(x => {
+      const input = el("input", { value: x.name, placeholder: "ตั้งชื่อเครื่อง (" + x.key.slice(0, 8) + ")" });
+      return item(input, btn(x.ok ? "ยกเลิกสิทธิ์" : "อนุมัติ", x.ok ? "gray" : "green",
+        () => send({ action: "device", row: x.row, key: x.key, label: input.value, approve: !x.ok })));
+    })),
+
+    el("h4", null, "ตั้งค่า"),
+    el("div", { className: "full" },
+      el("label", null, "IP ร้าน ", ips),
+      btn("ใส่ IP ปัจจุบัน (ต้องต่อ Wi-Fi ร้าน)", "gray", async () => ips.value = await getIp()),
+      el("label", null, "ผ่อนผันสาย (นาที) ", grace),
+      el("label", null, "ลากิจต่อปี (วัน) ", personal),
+      btn("บันทึกการตั้งค่า", "", () => send({ action: "settings", ips: ips.value, grace: grace.value, personal: personal.value },
+        "บันทึกการตั้งค่า?")))
+  );
+}
+
+// ล้างข้อมูลบนจอเมื่อเปลี่ยนคน
+function wipe() { $("meView").replaceChildren(); $("bossView").replaceChildren(); $("preview").hidden = true; }
+$("name").onchange = () => { $("pin").value = ""; wipe(); };
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("section").forEach(s => s.hidden = s.id !== b.dataset.tab);
+  wipe(); say("");
+});
 $("in").onclick = () => clock("IN");
 $("out").onclick = () => clock("OUT");
-$("send").onclick = sendLeave;
+$("send").onclick = async () => {
+  const from = $("from").value;
+  if (!from) return say("เลือกวันที่ก่อน");
+  if (await call({ action: "leave", leaveType: $("ltype").value, from, to: $("to").value || from, reason: $("reason").value }))
+    $("from").value = $("to").value = $("reason").value = "";
+};
+$("sswap").onclick = async () => {
+  if (await call({ action: "swap", off: $("soff").value, work: $("swork").value })) $("soff").value = $("swork").value = "";
+};
+$("loadMe").onclick = loadMe;
+$("loadBoss").onclick = loadBoss;
 init();
 </script>
 </body>
