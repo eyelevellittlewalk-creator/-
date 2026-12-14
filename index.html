@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ลงเวลาครู</title>
+<style>
+  body { font-family: sans-serif; max-width: 480px; margin: 20px auto; padding: 0 12px; text-align: center; }
+  video, img, select, input { width: 100%; box-sizing: border-box; border-radius: 8px; }
+  select, input { padding: 12px; font-size: 18px; margin-bottom: 8px; }
+  button { width: 48%; padding: 16px; font-size: 20px; border: 0; border-radius: 8px; color: #fff; }
+  button:disabled { opacity: .4; }
+  #in { background: #1a7f37; } #out { background: #b42318; }
+</style>
+</head>
+<body>
+<h2>ลงเวลาครู</h2>
+<select id="name"></select>
+<input id="pin" type="password" inputmode="numeric" placeholder="PIN">
+<video id="video" autoplay playsinline muted></video>
+<p><button id="in" disabled>เข้างาน</button> <button id="out" disabled>ออกงาน</button></p>
+<h3 id="msg">กำลังโหลด...</h3>
+<img id="preview" hidden alt="รูปล่าสุด">
+<small id="dev"></small>
+
+<script>
+// ===== วาง Web app URL (ลงท้าย /exec) ตรงนี้ =====
+const API = "https://script.google.com/macros/s/AKfycbzcaUHFH3JWNVnYlrcz4bm4IH4d-mX9myVgz0rTrboj4XRwOJiNX8MZivM8g1SKkOiJ/exec";
+
+const $ = id => document.getElementById(id);
+let offset = 0;
+
+function getDeviceId() {
+  let id = localStorage.getItem("deviceId");
+  if (!id) { id = crypto.randomUUID(); localStorage.setItem("deviceId", id); }
+  return id;
+}
+
+async function init() {
+  $("dev").textContent = "รหัสเครื่อง: " + getDeviceId();
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+    $("video").srcObject = stream;
+  } catch (e) { $("msg").textContent = "เปิดกล้องไม่ได้ กรุณากดอนุญาตกล้อง"; return; }
+  try {
+    const d = await (await fetch(API)).json();
+    offset = d.serverTime - Date.now();
+    d.employees.forEach(n => $("name").add(new Option(n, n)));
+  } catch (e) { $("msg").textContent = "เชื่อมต่อระบบไม่ได้ ตรวจสอบ URL"; return; }
+  $("msg").textContent = "พร้อมลงเวลา";
+  $("in").disabled = $("out").disabled = false;
+}
+
+async function clock(type) {
+  const v = $("video"), name = $("name").value, pin = $("pin").value;
+  if (!pin) { $("msg").textContent = "ใส่ PIN ก่อน"; return; }
+  if (!v.videoWidth) { $("msg").textContent = "กล้องยังไม่พร้อม"; return; }
+  $("in").disabled = $("out").disabled = true;
+  $("msg").textContent = "กำลังบันทึก...";
+  try {
+    const c = document.createElement("canvas");
+    c.width = v.videoWidth; c.height = v.videoHeight;
+    const g = c.getContext("2d");
+    g.drawImage(v, 0, 0);
+    const time = new Date(Date.now() + offset).toLocaleString("th-TH", { timeZone: "Asia/Bangkok" });
+    g.fillStyle = "rgba(0,0,0,.6)"; g.fillRect(0, c.height - 40, c.width, 40);
+    g.fillStyle = "#fff"; g.font = "20px sans-serif";
+    g.fillText(name + " | " + type + " | " + time, 10, c.height - 13);
+    const image = c.toDataURL("image/jpeg", 0.8);
+
+    const ip = await fetch("https://api.ipify.org?format=json")
+      .then(r => r.json()).then(d => d.ip).catch(() => "unknown");
+    const res = await (await fetch(API, { method: "POST", body: JSON.stringify(
+      { name, type, pin, ip, image, deviceId: getDeviceId() }) })).json();
+
+    if (res.status === "success") {
+      $("msg").textContent = "บันทึกแล้ว: " + res.message;
+      $("preview").src = image; $("preview").hidden = false;
+      $("pin").value = "";
+    } else $("msg").textContent = res.message;
+  } catch (e) { $("msg").textContent = "ส่งไม่สำเร็จ ลองใหม่อีกครั้ง"; }
+  $("in").disabled = $("out").disabled = false;
+}
+
+$("in").onclick = () => clock("IN");
+$("out").onclick = () => clock("OUT");
+init();
+</script>
+</body>
+</html>
