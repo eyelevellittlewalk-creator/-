@@ -238,6 +238,7 @@ button .th { color:inherit; }
       <button id="btnIn" class="green big" disabled>📸 Check In<small class="th" style="display:block;margin:0">เข้างาน</small></button>
       <button id="btnOut" class="red big" disabled>📸 Check Out<small class="th" style="display:block;margin:0">ออกงาน</small></button>
     </div>
+    <div class="shot" id="clockShot" hidden style="margin-top:12px"></div>
     <small id="dev" style="color:var(--mute)"></small>
   </div>
 </section>
@@ -391,19 +392,22 @@ function getDeviceId() {
   if (!id) { id = crypto.randomUUID(); localStorage.setItem("deviceId", id); }
   return id;
 }
-const getIp = () => fetch("https://api.ipify.org?format=json").then(r => r.json()).then(d => d.ip).catch(() => "unknown");
+let ipCache = null;
+const getIp = () => ipCache || (ipCache = fetch("https://api.ipify.org?format=json").then(r => r.json()).then(d => d.ip).catch(() => { ipCache = null; return "unknown"; }));
 
-async function api(body, who) {
+async function api(body, who, quiet) {
   who = who || session;
   if (!who) { say("Please sign in first"); return null; }
-  say("Working… · กำลังทำงาน", true);
-  document.querySelectorAll("button").forEach(b => { if (!b.disabled) { b.disabled = true; b.dataset.busy = 1; } });
+  if (!quiet) {
+    say("Working… · กำลังทำงาน", true);
+    document.querySelectorAll("button:not(nav button):not(#logout)").forEach(b => { if (!b.disabled) { b.disabled = true; b.dataset.busy = 1; } });
+  }
   try {
     const res = await (await fetch(API, { method: "POST", body: JSON.stringify(Object.assign({}, who, body)) })).json();
-    say(tm(res.message));
+    if (!quiet) say(tm(res.message));
     if (res.status === "error") return null;
     return res;
-  } catch (e) { say("Cannot connect — please try again · เชื่อมต่อไม่ได้"); return null; }
+  } catch (e) { if (!quiet) say("Cannot connect — please try again · เชื่อมต่อไม่ได้"); return null; }
   finally { document.querySelectorAll("[data-busy]").forEach(b => { b.disabled = false; delete b.dataset.busy; }); }
 }
 
@@ -486,7 +490,7 @@ function sheetTable(data, o) {
     ["IN", "TIME", "OUT", "TIME"].forEach((x, k) => R[k].append(el("td", { className: "lb" }, x)));
     for (let i = 0; i < n; i++) {
       if (closed[i]) {
-        if (pi === 0) R[0].append(el("td", { className: "cl", rowspan: P.length * 4 }, el("span", { className: "v" }, data.holidays[ds(i + 1)] || DOW[dow(i + 1)])));
+        if (pi === 0) R[0].append(el("td", { className: "cl", rowspan: P.length * 4 }, el("span", { className: "v" }, "วันหยุด")));
         continue;
       }
       const f = infos[pi][i], click = o && o.onCell ? () => o.onCell(p, ds(i + 1), p.days[i]) : null;
@@ -494,7 +498,7 @@ function sheetTable(data, o) {
       const wait = f.wait ? el("span", { className: "wt" }, "⋯") : null;
       if (f.k === "na") { R[0].append(el("td", { className: "a empty", rowspan: 4 })); continue; }
       if (f.k === "off") { add(0, el("td", { className: "off", rowspan: 4 }, "OFF" + (f.swap ? "⇄" : ""), wait, f.note ? el("span", { className: "nt" }, f.note) : null)); continue; }
-      if (f.k === "hol") { add(0, el("td", { className: "cl", rowspan: 4 }, el("span", { className: "v" }, f.label))); continue; }
+      if (f.k === "hol") { add(0, el("td", { className: "cl", rowspan: 4 }, el("span", { className: "v" }, "วันหยุด"))); continue; }
       if (f.k === "leave") { add(0, el("td", { className: "lv", rowspan: 4 }, el("span", { className: "v" }, (f.lvWait ? "⋯ " : "") + (LV[f.label] ? LV[f.label][0].replace(" leave", "") : f.label)))); continue; }
       const [sin, sout] = f.sched.split("–"), cls = "s" + (f.sat && f.k === "work" ? " sat" : "") + (f.k === "half" ? " half" : "");
       const pl = x => f.plan === x ? el("span", { className: "pl" }, x) : null;
@@ -588,7 +592,7 @@ function monthCal(p, month, onCell) {
       el("div", { className: "cn" }, String(i + 1)));
     if (f.k === "off") app(c, el("div", { className: "cl" }, "OFF" + (f.swap ? "⇄" : ""), dotEl(f)), f.note ? el("div", { className: "cs", style: "display:block" }, f.note) : null);
     else if (f.k === "leave") app(c, el("div", { className: "cl" }, (f.lvWait ? "⋯ " : "") + lvEn(f.label)));
-    else if (f.k === "hol") app(c, el("div", { className: "cl" }, f.label));
+    else if (f.k === "hol") app(c, el("div", { className: "cl" }, "วันหยุด"));
     else if (f.k !== "na") {
       app(c, el("div", { className: "cl" }, f.plan ? el("span", { className: "plan" }, f.plan) : null, f.note || "", dotEl(f),
         f.lvLabel ? el("span", { className: "dot" }, " " + lvShort(f.lvLabel)) : null),
@@ -861,9 +865,11 @@ function enterApp() {
   document.querySelector("[data-tab=manage]").hidden = !me.admin;
   document.querySelector("[data-tab=settings]").hidden = me.admin;
   show("home"); renderAll();
+  getIp(); $("clockShot").hidden = true; mineCache = null;
+  api({ action: "mine", deviceId: getDeviceId() }, null, true).then(r => { if (r) mineCache = r; });
 }
 function logout() {
-  session = me = boss = null; $("pin").value = "";
+  session = me = boss = null; mineCache = null; $("pin").value = ""; $("clockShot").replaceChildren();
   stopCam(); if ($("dlg").open) $("dlg").close();
   resetLeave(); resetSwap(); showLeavePage("req");
   $("bossView").replaceChildren(); $("homeView").replaceChildren(); $("settingsView").replaceChildren();
@@ -951,11 +957,7 @@ function settingsView() {
 
   const histBox = el("div", { className: "hist" }, el("small", null, "Loading… · กำลังโหลด"));
   const mineCard = card(el("h3", null, "My Device & History ", el("small", { className: "th" }, "เครื่องของฉันและประวัติ")), histBox);
-  let loaded = false;
-  root.load = async () => {
-    if (loaded) return; loaded = true;
-    const r = await api({ action: "mine", deviceId: getDeviceId() }); say("");
-    if (!r) return histBox.replaceChildren(el("small", null, "Could not load · โหลดไม่ได้"));
+  const paintHist = r => {
     const dv = r.data.device, h = r.data.history;
     histBox.replaceChildren(...[
       el("p", null, el("b", null, "This device: "), "ID " + getDeviceId().slice(0, 8) + " ",
@@ -966,6 +968,12 @@ function settingsView() {
       ...(h.length ? h.map(x => el("div", { className: "item" }, el("span", null, x.time.slice(0, 16).replace(" ", " · ")),
         el("span", { className: "tag " + (x.type === "IN" ? "y" : "n") }, x.type === "IN" ? "Check-in" : "Check-out"),
         el("span", null, AST[x.status] || x.status))) : [el("small", null, "No records yet · ยังไม่มีประวัติ")])].filter(Boolean));
+  };
+  root.load = async () => {
+    if (mineCache) paintHist(mineCache);
+    const r = await api({ action: "mine", deviceId: getDeviceId() }, null, true);
+    if (r) { mineCache = r; paintHist(r); }
+    else if (!mineCache) histBox.replaceChildren(el("small", null, "Could not load · โหลดไม่ได้"));
   };
   root.append(profile, pin, mineCard);
   return root;
@@ -1031,6 +1039,7 @@ function renderBoss() {
 }
 
 // ===== กล้อง: เช็คอิน / เช็คเอาท์ =====
+let mineCache = null;
 async function startCam() {
   const v = $("video");
   v.style.transform = MIRROR ? "scaleX(-1)" : "none";
@@ -1069,9 +1078,17 @@ async function shoot(type) {
   }
   if (!res) return;
   const text = tm(res.message);
-  logout();
-  $("shot").replaceChildren(el("b", null, "✅ Saved: " + text), el("img", { src: image, alt: "Latest photo" }));
-  $("shot").hidden = false;
+  $("clockShot").replaceChildren(el("b", null, "✅ Saved: " + text), el("small", { className: "th" }, new Date(Date.now() + offset).toLocaleTimeString("en-GB", { timeZone: "Asia/Bangkok" })), el("img", { src: image, alt: "Latest photo" }));
+  $("clockShot").hidden = false; say(text);
+  mineCache = null;
+  // อัปเดตตารางเบื้องหลัง ไม่ออกจากระบบ ไม่ขึ้น "กำลังทำงาน"
+  const sv = session;
+  api({ action: "me", month: homeMonth || undefined }, sv, true).then(async r => {
+    if (!r || session !== sv) return;
+    me = r.data; homeMonth = me.month;
+    if (me.admin) { const a = await api({ action: "admin", month: homeMonth }, sv, true); if (a && session === sv) boss = a.data; }
+    if (session === sv) { renderMe(); renderHome(); renderTiles(); }
+  });
 }
 $("btnIn").onclick = () => shoot("IN"); $("btnOut").onclick = () => shoot("OUT");
 
