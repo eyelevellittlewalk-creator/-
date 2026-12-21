@@ -156,7 +156,7 @@ table.sh { border-collapse:separate; border-spacing:0; font-size:11.5px; font-va
   .sh .c1,.sh td.nm { left:0; min-width:60px; max-width:60px; width:60px; font-size:12px; } .sh .c3,.sh td.lb { left:60px; min-width:40px; max-width:40px; width:40px; }
   .sheettitle { font-size:14px; padding:9px 12px; } .sheettitle img { height:28px; }
 }
-#exportSheet .sh th,#exportSheet .sh td { height:30px; }
+#exportSheet .sh th,#exportSheet .sh td { height:var(--rh,30px); }
 
 /* bilingual */
 .th { font-weight:400; font-size:.76em; opacity:.72; margin-left:6px; letter-spacing:0; }
@@ -172,8 +172,8 @@ button .th { color:inherit; }
 /* home cards */
 .hello { display:flex; align-items:center; gap:14px; padding:6px 4px 2px; }
 .hello h2 { margin:0; font-size:22px; color:var(--navy); } .hello small { color:var(--mute); }
-.tiles { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:14px; }
-@media (min-width:900px) { .tiles { grid-template-columns:repeat(4,1fr); gap:18px; } }
+.tiles.t3 { max-width:760px; margin-left:auto; margin-right:auto; } .tiles { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:14px; }
+@media (min-width:900px) { .tiles { grid-template-columns:repeat(4,1fr); gap:18px; } .tiles.t3 { grid-template-columns:repeat(3,1fr); } }
 .tile { background:#fff; border:0; border-radius:20px; padding:18px 10px 16px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; color:var(--ink); box-shadow:0 4px 16px #14395e14; border-top:6px solid var(--c); cursor:pointer; position:relative; transition:.15s; }
 .tile:hover { transform:translateY(-3px); box-shadow:0 10px 26px #14395e26; }
 .tile svg { width:96px; height:96px; }
@@ -240,7 +240,7 @@ nav button i { background:var(--red); color:#fff; border-radius:10px; font-style
   <img class="logo" alt="Eye Level">
   <div class="brand"><b>Eye Level</b><span>Little Walk Ramkhamhaeng</span></div>
   <nav>
-    <button data-tab="home" data-role="emp" class="on"><span>🏠</span><span class="bi">Home<small class="th">หน้าแรก</small></span></button>
+    <button data-tab="home" data-role="all" class="on"><span>🏠</span><span class="bi">Home<small class="th">หน้าแรก</small></span></button>
     <button data-tab="clock" data-role="emp"><span>📸</span><span class="bi">Check In / Check Out<small class="th">ลงเวลาเข้า-ออกงาน</small></span></button>
     <button data-tab="sheet" data-role="emp"><span>📊</span><span class="bi">Work Schedule<small class="th">ตารางบันทึกเวลาทำงาน</small></span></button>
     <button data-tab="leave" data-role="emp"><span>📝</span><span class="bi">Leave & Day Off Requests<small class="th">แจ้งวันลา / สลับวันหยุด</small></span></button>
@@ -431,16 +431,16 @@ const getIp = () => {
 async function api(body, who, quiet) {
   who = who || session;
   if (!who) { say("Please sign in first"); return null; }
-  if (!quiet) {
+  if (!quiet) {   // quiet=true เงียบทั้งหมด (โหลดเบื้องหลัง) · quiet="msg" ไม่ล็อกปุ่มแต่ยังแจ้งผล
     say("Working… · กำลังทำงาน", true);
     document.querySelectorAll("button:not(nav button):not(#logout)").forEach(b => { if (!b.disabled) { b.disabled = true; b.dataset.busy = 1; } });
   }
   try {
-    const res = await (await fetch(API, { method: "POST", body: JSON.stringify(Object.assign({}, who, body)) })).json();
-    if (!quiet) say(tm(res.message));
+    const res = await (await fetch(API, { method: "POST", body: JSON.stringify(Object.assign({}, who, { month: homeMonth || undefined }, body)) })).json();
+    if (quiet !== true) say(tm(res.message));
     if (res.status === "error") return null;
     return res;
-  } catch (e) { if (!quiet) say("Cannot connect — please try again · เชื่อมต่อไม่ได้"); return null; }
+  } catch (e) { if (quiet !== true) say("Cannot connect — please try again · เชื่อมต่อไม่ได้"); return null; }
   finally { document.querySelectorAll("[data-busy]").forEach(b => { b.disabled = false; delete b.dataset.busy; }); }
 }
 
@@ -557,6 +557,7 @@ function sheetBox(data, o) {
 async function pageCanvases(spec) {
   if (!window.html2canvas || !window.jspdf) { say("Cannot load the file builder — check your internet · โหลดไม่ได้"); return null; }
   const box = $("exportSheet"); box.style.zoom = ""; box.replaceChildren(...spec.pages);
+  spec.pages.forEach(x => x.fit && x.fit());
   const out = [];
   for (const pg of spec.pages)
     out.push(await html2canvas(pg, { scale: 2, backgroundColor: "#ffffff", windowWidth: box.scrollWidth + 60,
@@ -589,6 +590,7 @@ async function downloadPng(spec) {
 }
 function printSheet(spec) {
   const box = $("exportSheet"); box.style.zoom = ""; box.replaceChildren(...spec.pages);
+  spec.pages.forEach(x => x.fit && x.fit());
   let st = $("pgStyle"); if (!st) { st = el("style", { id: "pgStyle" }); document.head.append(st); }
   const land = spec.orient === "landscape";
   st.textContent = "@page { size: A4 " + spec.orient + "; margin: 8mm; }";
@@ -719,7 +721,7 @@ async function submit(body, reset) {
   }
   if (!res) return;
   const text = tm(res.message);
-  reset(); await reload(); say(text);
+  reset(); if (!applyFresh(res)) await reload(); say(text);
 }
 $("leaveForm").onsubmit = e => {
   e.preventDefault();
@@ -831,7 +833,7 @@ function renderRequests() {
   }));
   const card1 = r => {
     const acts = r.status === "รออนุมัติ"
-      ? [btn("Approve", "green", () => act({ action: "decide", id: r.id, to: "yes" })), btn("Reject", "red", () => act({ action: "decide", id: r.id, to: "no" }))]
+      ? [btn("Approve", "green", () => decide(r, "yes")), btn("Reject", "red", () => decide(r, "no"))]
       : r.status === "อนุมัติ" ? [btn("Cancel this entry", "soft small", async () => {
           if (await ask("Cancel the entry of " + r.name + "?", [describe(r)])) act({ action: "decide", id: r.id, to: "cancel" });
         })] : [];
@@ -845,30 +847,57 @@ function renderRequests() {
       : [card(el("small", null, "Nothing here · ไม่มีรายการ"))]));
 }
 
+// อนุมัติ/ไม่อนุมัติ: ย้ายรายการบนหน้าจอทันที แล้วค่อยบันทึกเบื้องหลัง (ถ้าพลาดจะย้อนกลับ)
+async function decide(r, to) {
+  const old = { p: boss.pending, q: boss.requests };
+  const done = Object.assign({}, r, { status: to === "yes" ? "อนุมัติ" : to === "no" ? "ไม่อนุมัติ" : "ยกเลิก" }); delete done.alone;
+  boss.pending = boss.pending.filter(x => x.id !== r.id);
+  boss.requests = [done].concat(boss.requests.filter(x => x.id !== r.id));
+  renderMe(); renderRequests(); renderTiles();
+  const res = await api({ action: "decide", id: r.id, to }, null, "msg");
+  if (!res) { boss.pending = old.p; boss.requests = old.q; renderMe(); renderRequests(); renderTiles(); return; }
+  applyFresh(res);
+}
+
 // ---------- Summary ----------
 const yearBal = (b, name) => (b.balances.find(x => x.name === name) || { balances: {} }).balances;
 const leaveLeft = x => !x ? "–" : x.quota === null ? "used " + x.used : Math.max(0, x.quota - x.used) + " / " + x.quota;
-function sumTable(b, grid) {
+function sumTable(b, grid, leaveOnly) {
   const th = (en, thai) => el("th", null, en, el("small", { className: "th", style: "display:block;margin:0" }, thai));
   const year = b.month.slice(0, 4);
   return el("div", { className: "sumbox" },
-    el("h4", null, "Attendance & Leave Summary ", el("small", { className: "th" }, "สรุปการมาทำงานและวันลา · leave balance of " + year + " (left / yearly quota)")),
+    el("h4", null, leaveOnly ? "Leave Balance " : "Attendance & Leave Summary ", el("small", { className: "th" }, (leaveOnly ? "วันลาคงเหลือ" : "สรุปการมาทำงานและวันลา") + " · leave balance of " + year + " (left / yearly quota)")),
     el("div", { className: "scroll" }, el("table", { className: "plain sumt" },
-      el("tr", null, th("Name", "ชื่อ"), th("Days present", "มาทำงาน"), th("Late", "สาย"), th("Early out", "ออกก่อน"), th("Absent", "ขาด"), th("Leave (days)", "ลา"),
+      el("tr", null, th("Name", "ชื่อ"), ...(leaveOnly ? [] : [th("Days present", "มาทำงาน"), th("Late", "สาย"), th("Early out", "ออกก่อน"), th("Absent", "ขาด"), th("Leave (days)", "ลา")]),
         th("Sick left", "ป่วย"), th("Personal left", "กิจ"), th("Vacation left", "พักร้อน"), th("Other used", "อื่นๆ")),
       ...grid.map(p => {
         const n = statNums(p, b.month), bl = yearBal(b, p.name);
-        return el("tr", null, el("td", null, p.nick || p.name), el("td", { className: "good" }, String(n.work)), el("td", null, String(n.late)), el("td", null, String(n.early)),
-          el("td", { className: n.abs ? "bad" : "" }, String(n.abs)), el("td", null, String(n.leave)),
+        return el("tr", null, el("td", null, p.nick || p.name),
+          ...(leaveOnly ? [] : [el("td", { className: "good" }, String(n.work)), el("td", null, String(n.late)), el("td", null, String(n.early)),
+            el("td", { className: n.abs ? "bad" : "" }, String(n.abs)), el("td", null, String(n.leave))]),
           ...LEAVES.map(k => el("td", null, leaveLeft(bl[k]))));
       }))));
 }
 function planPage(b, grid) {
+  const pg = planPage0(b, grid), n = grid[0].days.length, P = grid.length;
+  // ยืดให้เต็มแผ่น A4 แนวนอน: ความกว้างคงที่, คอลัมน์วันกว้างพอดี (ไม่มีช่องว่างหลังวันสุดท้าย), แถวสูงขึ้นให้เต็มความสูง
+  pg.fit = () => {
+    const W = 1500, ratio = 281 / 194, fixed = 26 + 64 + 78 + 38, t = pg.querySelector("table.sh");
+    pg.style.width = W + "px";
+    const dw = Math.floor((W - 32 - fixed - 2) / n);
+    t.style.setProperty("--dw", dw + "px"); t.style.width = "100%"; t.style.fontSize = (10.5 * Math.min(1.4, dw / 38)) + "px";
+    pg.style.setProperty("--rh", "27px");
+    const extra = W / ratio - pg.offsetHeight;
+    if (extra > 0) pg.style.setProperty("--rh", (27 + Math.min(extra / (P * 4 + 2), 44)) + "px");
+  };
+  return pg;
+}
+function planPage0(b, grid) {
   return el("div", { className: "expage" },
     el("div", { className: "band", style: "margin:-14px -16px 12px" }),
     el("div", { className: "sheetbox" }, el("div", { className: "sheettitle" }, el("img", { src: LOGO, alt: "" }), monthTitle(b.month)),
       sheetTable({ month: b.month, holidays: b.holidays, grid })),
-    legend(), sumTable(b, grid),
+    legend(), sumTable(b, grid, true),
     el("div", { className: "exfoot" }, el("span", null, "IN / OUT = scheduled time · TIME = actual clock time"),
       el("span", null, "Printed " + new Date(Date.now() + offset).toLocaleString("en-GB", { timeZone: "Asia/Bangkok" }))));
 }
@@ -976,6 +1005,8 @@ const ICON = {
   clock: `<svg viewBox="0 0 96 96"><rect x="8" y="26" width="76" height="52" rx="11" fill="#14395e"/><rect x="31" y="17" width="30" height="14" rx="5" fill="#14395e"/><circle cx="46" cy="52" r="20" fill="#fff"/><circle cx="46" cy="52" r="14" fill="#0072bc"/><circle cx="46" cy="52" r="6" fill="#bfe3fb"/><circle cx="73" cy="37" r="3.5" fill="#fdb913"/><circle cx="74" cy="74" r="16" fill="#3f9c35" stroke="#fff" stroke-width="4"/><path d="M74 65v10l6 4" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   sheet: `<svg viewBox="0 0 96 96"><rect x="9" y="12" width="78" height="72" rx="9" fill="#fff" stroke="#14395e" stroke-width="3.5"/><path d="M9 21a9 9 0 0 1 9-9h60a9 9 0 0 1 9 9v10H9z" fill="#14395e"/><g fill="#a9c6f2"><rect x="16" y="38" width="16" height="10" rx="2"/><rect x="40" y="38" width="16" height="10" rx="2"/><rect x="16" y="66" width="16" height="10" rx="2"/><rect x="64" y="66" width="16" height="10" rx="2"/></g><rect x="64" y="38" width="16" height="10" rx="2" fill="#ffd400"/><rect x="40" y="66" width="16" height="10" rx="2" fill="#e60000"/><g fill="#3f9c35"><rect x="16" y="52" width="16" height="10" rx="2"/><rect x="40" y="52" width="16" height="10" rx="2"/></g><rect x="64" y="52" width="16" height="10" rx="2" fill="#7c4dcc"/></svg>`,
   leave: `<svg viewBox="0 0 96 96"><rect x="9" y="16" width="62" height="62" rx="9" fill="#fff" stroke="#f28c28" stroke-width="3.5"/><path d="M9 25a9 9 0 0 1 9-9h44a9 9 0 0 1 9 9v10H9z" fill="#f28c28"/><rect x="22" y="9" width="6" height="14" rx="3" fill="#14395e"/><rect x="52" y="9" width="6" height="14" rx="3" fill="#14395e"/><g fill="#ffd9a8"><rect x="18" y="42" width="12" height="9" rx="2"/><rect x="34" y="42" width="12" height="9" rx="2"/><rect x="50" y="42" width="12" height="9" rx="2"/><rect x="18" y="58" width="12" height="9" rx="2"/></g><rect x="34" y="58" width="12" height="9" rx="2" fill="#3f9c35"/><circle cx="71" cy="68" r="18" fill="#0072bc" stroke="#fff" stroke-width="4"/><path d="M62 65h17l-5-5M80 72H63l5 5" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  requests: `<svg viewBox="0 0 96 96"><path d="M14 52l12-30a8 8 0 0 1 7-5h30a8 8 0 0 1 7 5l12 30v22a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8z" fill="#fff" stroke="#f28c28" stroke-width="4"/><path d="M14 52h22a12 12 0 0 0 24 0h22" fill="#ffd9a8" stroke="#f28c28" stroke-width="4" stroke-linejoin="round"/><path d="M48 14v22m-9-9l9 9 9-9" stroke="#14395e" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="74" cy="22" r="11" fill="#ed1c24" stroke="#fff" stroke-width="3"/></svg>`,
+  summary: `<svg viewBox="0 0 96 96"><rect x="10" y="12" width="76" height="72" rx="10" fill="#fff" stroke="#14395e" stroke-width="3.5"/><rect x="22" y="48" width="12" height="26" rx="3" fill="#3f9c35"/><rect x="42" y="34" width="12" height="40" rx="3" fill="#0072bc"/><rect x="62" y="22" width="12" height="52" rx="3" fill="#fdb913"/><path d="M20 30l20-8 16 8 22-12" stroke="#ed1c24" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   settings: `<svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="29" fill="none" stroke="#14395e" stroke-width="11" stroke-dasharray="9.1 7.1"/><circle cx="48" cy="48" r="25" fill="#14395e"/><circle cx="48" cy="48" r="11" fill="#fff"/><circle cx="48" cy="48" r="5" fill="#fdb913"/></svg>`,
   manage: `<svg viewBox="0 0 96 96"><circle cx="44" cy="52" r="27" fill="none" stroke="#14395e" stroke-width="10" stroke-dasharray="8.3 6.6"/><circle cx="44" cy="52" r="23" fill="#14395e"/><circle cx="44" cy="52" r="10" fill="#fff"/><circle cx="44" cy="52" r="4.5" fill="#fdb913"/><path d="M70 12l4 8 9 1.5-6.5 6.2 1.6 9-8.1-4.3-8.1 4.3 1.6-9L57 21.5 66 20z" fill="#fdb913" stroke="#fff" stroke-width="2"/></svg>`
 };
@@ -989,15 +1020,20 @@ async function refreshMe(who) {
   const res = await api({ action: "me", month: homeMonth || undefined }, who);
   if (!res) return false;
   me = res.data; homeMonth = me.month;
+  if (me.boss) { boss = me.boss; delete me.boss; } else if (!me.admin) boss = null;
   return true;
 }
 async function reload() {
   if (!await refreshMe()) return false;
-  if (me.admin) {
-    const r = await api({ action: "admin", month: homeMonth });
-    if (!r) return false;
-    boss = r.data; say("");
-  } else boss = null;
+  renderAll();
+  return true;
+}
+// ผลลัพธ์จากเซิร์ฟเวอร์พ่วงข้อมูลล่าสุดมาด้วย → แสดงเลย ไม่ต้องเรียกซ้ำ
+function applyFresh(res) {
+  const dt = res && res.data;
+  if (!dt || (!dt.boss && !dt.me)) return false;
+  if (dt.boss) { boss = dt.boss; homeMonth = boss.month; }
+  if (dt.me) { me = dt.me; homeMonth = me.month; }
   renderAll();
   return true;
 }
@@ -1027,20 +1063,23 @@ function renderMe() {
   if (!me.admin) ["quota", "quotaSheet"].forEach(id => $(id).replaceChildren(...quotaEls()));
   document.querySelectorAll(".mine").forEach(box => box.replaceChildren(...empty(me.requests.map(r =>
     reqCard(r, ...(r.status === "รออนุมัติ" ? [btn("Cancel request", "soft small", async () => {
-      if (await ask("Cancel this request?", []) && await api({ action: "cancel", id: r.id })) await reload();
+      if (await ask("Cancel this request?", [])) { const x = await api({ action: "cancel", id: r.id }); if (x && !applyFresh(x)) await reload(); }
     })] : []))))));
   const badge = document.querySelector("[data-tab=requests] i"), n = boss ? boss.pending.length : 0;
   badge.textContent = n; badge.hidden = !n;
 }
 function renderTiles() {
-  if (!me || me.admin) return;
+  if (!me) return;
   const items = [["clock", "Check In / Check Out", "ลงเวลาเข้า-ออกงาน", "#3f9c35"], ["sheet", "Work Schedule", "ตารางบันทึกเวลาทำงาน", "#0072bc"],
     ["leave", "Leave & Day Off Requests", "แจ้งวันลา / สลับวันหยุด", "#f28c28"],
     ["settings", "Settings", "ตั้งค่า", "#14395e"]];
-  $("tiles").replaceChildren(...items.map(([tab, en, th, c]) => {
+  const adminItems = [["requests", "Requests", "คำขอลา / สลับวันหยุด", "#f28c28"], ["summary", "Summary", "สรุปและตารางลงเวลา", "#0072bc"], ["manage", "Management", "จัดการ", "#14395e"]];
+  $("tiles").classList.toggle("t3", me.admin);
+  $("tiles").replaceChildren(...(me.admin ? adminItems : items).map(([tab, en, th, c]) => {
     const b = el("button", { className: "tile", type: "button", onclick: () => show(tab) });
     b.style.setProperty("--c", c); b.innerHTML = ICON[tab];
     b.append(el("b", null, en, el("small", null, th)));
+    if (tab === "requests" && boss && boss.pending.length) b.append(el("i", null, String(boss.pending.length)));
     return b;
   }));
 }
@@ -1068,8 +1107,8 @@ document.querySelectorAll("#seg button").forEach(b => b.onclick = () => { view =
 function enterApp() {
   document.body.classList.remove("anon");
   $("login").hidden = true; $("app").hidden = false; $("shot").hidden = true;
-  document.querySelectorAll("nav button").forEach(b => b.hidden = b.dataset.role !== (me.admin ? "admin" : "emp"));
-  show(me.admin ? "requests" : "home"); renderAll();
+  document.querySelectorAll("nav button").forEach(b => b.hidden = b.dataset.role !== "all" && b.dataset.role !== (me.admin ? "admin" : "emp"));
+  show("home"); renderAll();
   getIp(); $("clockShot").hidden = true; mineCache = null;
   api({ action: "mine", deviceId: getDeviceId() }, null, true).then(r => { if (r) mineCache = r; });
 }
@@ -1086,7 +1125,6 @@ $("enter").onclick = async () => {
   homeMonth = "";
   if (!await refreshMe(who)) return;
   session = who; $("pin").value = "";
-  if (me.admin && !await reload()) return logout();
   say("Welcome, " + dispName()); enterApp();
 };
 $("pin").onkeydown = e => { if (e.key === "Enter") $("enter").click(); };
@@ -1111,8 +1149,8 @@ function show(tab) {
   scrollTo(0, 0);
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => show(b.dataset.tab));
-// กดโลโก้/ชื่อร้าน กลับหน้าแรก (ผู้จัดการ = หน้า Requests)
-document.querySelectorAll(".top .logo, .top .brand").forEach(x => { x.style.cursor = "pointer"; x.onclick = () => { if (session && me) show(me.admin ? "requests" : "home"); }; });
+// กดโลโก้/ชื่อร้าน กลับหน้าแรก
+document.querySelectorAll(".top .logo, .top .brand").forEach(x => { x.style.cursor = "pointer"; x.onclick = () => { if (session && me) show("home"); }; });
 
 // ===== Settings ของตัวเอง (ครู และ ผจก.) =====
 function resizePhoto(file) {
@@ -1150,7 +1188,7 @@ function settingsView() {
       el("div", { className: "row", style: "margin-top:10px" }, file,
         btn("📷 Change photo", "soft small", () => file.click()), btn("Remove photo", "soft small", () => { photo = "REMOVE"; paint(); })))),
     btn("Save profile · บันทึก", "navy block", async () => {
-      if (await api({ action: "profile", nick: nick.value, photo })) await reload();
+      const x = await api({ action: "profile", nick: nick.value, photo }); if (x && !applyFresh(x)) await reload();
     }));
 
   const op = el("input", { type: "password", inputMode: "numeric", maxLength: 6, autocomplete: "off" });
@@ -1199,7 +1237,8 @@ async function act(body) {
   const res = await api(body);
   if (!res) return false;
   const text = tm(res.message);
-  await reload(); say(text);
+  if (!applyFresh(res)) await reload();
+  say(text);
   return true;
 }
 function renderBoss() {
