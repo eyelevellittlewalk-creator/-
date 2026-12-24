@@ -226,8 +226,8 @@ nav button i { background:var(--red); color:#fff; border-radius:10px; font-style
   <div class="lg-body"><div class="lg-card">
     <img class="logo" alt="Eye Level Little Walk Ramkhamhaeng">
     <h2>Employee Work Portal<small class="th" style="display:block;margin:2px 0 0">ระบบจัดการเวลาทำงานและการลา</small></h2><p>Eye Level Little Walk Ramkhamhaeng</p>
-    <label>Name <small class="th">ชื่อ</small><select id="name"></select></label>
-    <label>PIN <small class="th">รหัส</small><input id="pin" type="password" placeholder="Enter your PIN" autocomplete="off"></label>
+    <label>Username <small class="th">ชื่อผู้ใช้</small><select id="name"></select></label>
+    <label>Password <small class="th">รหัสผ่าน</small><input id="pin" type="password" placeholder="Enter your Password" autocomplete="off"></label>
     <button id="enter" class="navy block big">Sign in <small class="th">เข้าสู่ระบบ</small></button>
     <div class="lg-clock"><b id="lclk">--:--:--</b><span id="ldate"></span></div>
     <div class="shot" id="shot" hidden></div>
@@ -243,13 +243,13 @@ nav button i { background:var(--red); color:#fff; border-radius:10px; font-style
     <button data-tab="home" data-role="all" class="on"><span>🏠</span><span class="bi">Home<small class="th">หน้าแรก</small></span></button>
     <button data-tab="clock" data-role="emp"><span>📸</span><span class="bi">Check In / Check Out<small class="th">ลงเวลาเข้า-ออกงาน</small></span></button>
     <button data-tab="sheet" data-role="emp"><span>📊</span><span class="bi">Work Schedule<small class="th">ตารางบันทึกเวลาทำงาน</small></span></button>
-    <button data-tab="leave" data-role="emp"><span>📝</span><span class="bi">Leave & Day Off Requests<small class="th">แจ้งวันลา / สลับวันหยุด</small></span></button>
+    <button data-tab="leave" data-role="emp"><span>📝</span><span class="bi">Leave & Day Off Requests<small class="th">แจ้งวันลา / ขอสลับวันหยุด</small></span></button>
     <button data-tab="settings" data-role="emp"><span>⚙️</span><span class="bi">Settings<small class="th">ตั้งค่า</small></span></button>
     <button data-tab="requests" data-role="admin" hidden><span>📥</span><span class="bi">Requests<small class="th">คำขอ</small></span><i hidden></i></button>
     <button data-tab="summary" data-role="admin" hidden><span>📊</span><span class="bi">Summary<small class="th">สรุป</small></span></button>
     <button data-tab="manage" data-role="admin" hidden><span>🛠️</span><span class="bi">Management<small class="th">จัดการ</small></span></button>
   </nav>
-  <div class="who"><div><b id="hiName"></b><small id="hiSub"></small></div><span id="hiAv"></span><button id="logout">Sign out</button></div>
+  <div class="who"><div><b id="hiName"></b><small id="hiSub"></small></div><span id="hiAv"></span><button id="logout">Sign out<small class="th" style="display:block;font-size:.62em;font-weight:500">ออกจากระบบ</small></button></div>
 </div></header>
 
 <div class="wrap">
@@ -290,14 +290,14 @@ nav button i { background:var(--red); color:#fff; border-radius:10px; font-style
 
 <section id="leave" hidden>
   <div class="sub"><div class="seg" id="lseg">
-    <button data-p="req" class="on">Leave Request<small class="th">ขอลา</small></button>
-    <button data-p="swap">Day-off Swap<small class="th">สลับวันหยุด</small></button>
-    <button data-p="mine">My Requests<small class="th">คำขอของฉัน</small></button>
+    <button data-p="req" class="on">Leave Request<small class="th">แจ้งวันลา</small></button>
+    <button data-p="swap">Day Off Change<small class="th">แจ้งเปลี่ยนวันหยุด</small></button>
+    <button data-p="mine">My Requests<small class="th">สถานะ</small></button>
   </div></div>
   <div id="p-req">
     <div class="card"><h3>Leave Balance <small class="th">วันลาคงเหลือ</small></h3><div class="quota" id="quota"></div></div>
     <form class="card" id="leaveForm">
-      <h3>Leave Request <small class="th">ขอลา</small></h3>
+      <h3>Leave Request <small class="th">แจ้งวันลา</small></h3>
       <label>Leave type <small class="th">ประเภท</small><select id="ltype"><option value="ลาป่วย">Sick leave · ลาป่วย</option><option value="ลากิจ">Personal leave · ลากิจ</option><option value="ลาพักร้อน">Vacation · ลาพักร้อน</option><option value="ลาอื่นๆ">Other · อื่น ๆ</option></select></label>
       <label id="otherBox" hidden>What kind of leave? <small class="th">ลาอะไร</small><input id="other" maxlength="30"></label>
       <label>Number of days (e.g. 1, 0.5, 2.5) <small class="th">จำนวนวัน</small><input id="amount" type="number" step="0.5" min="0.5" max="31"></label>
@@ -308,16 +308,16 @@ nav button i { background:var(--red); color:#fff; border-radius:10px; font-style
   </div>
   <div id="p-swap" hidden>
     <form class="card" id="swapForm">
-      <h3>Day-off Swap <small class="th">สลับวันหยุด</small></h3>
-      <label>Day(s) off (half days allowed) <small class="th">วันที่ขอหยุด</small></label><div id="offs"></div>
+      <h3>Day Off Change <small class="th">แจ้งเปลี่ยนวันหยุด</small></h3>
+      <label>Leave Date <small class="th">วันที่ขอหยุด</small></label><div id="offs"></div>
       <button type="button" class="soft small" id="addOff">+ Add day off</button>
-      <label>Day(s) to work instead <small class="th">วันที่มาทำแทน</small></label><div id="works"></div>
+      <label>Replacement Date <small class="th">วันที่มาทำงาน</small></label><div id="works"></div>
       <button type="button" class="soft small" id="addWork">+ Add work day</button>
       <label>Reason <small class="th">เหตุผล</small><textarea id="sreason" rows="2" maxlength="200"></textarea></label>
       <button class="navy block">Submit request <small class="th">ยืนยันส่งคำขอ</small></button>
     </form>
   </div>
-  <div id="p-mine" hidden><div class="card"><h3>My Requests <small class="th">คำขอของฉัน</small></h3><div class="mine"></div></div></div>
+  <div id="p-mine" hidden><div class="card"><h3>My Requests <small class="th">สถานะ</small></h3><div class="mine"></div></div></div>
 </section>
 
 <section id="settings" hidden><div id="settingsView"></div></section>
@@ -368,36 +368,37 @@ const thDate = d => Number(d.slice(8)) + " " + MON3[Number(d.slice(5, 7)) - 1] +
 // ===== แปลข้อความจากเซิร์ฟเวอร์ (ไทย) เป็น อังกฤษ · ไทย =====
 const DAYEN = { "จ.": "Mon", "อ.": "Tue", "พ.": "Wed", "พฤ.": "Thu", "ศ.": "Fri", "ส.": "Sat", "อา.": "Sun" };
 const MSG = {
-  "ใส่ PIN ผิดหลายครั้ง รอ 15 นาที": "Too many wrong PINs — please wait 15 minutes",
-  "ชื่อหรือ PIN ไม่ถูกต้อง": "Wrong name or PIN",
-  "ยกเลิกไม่ได้ รายการนี้ถูกดำเนินการแล้ว": "Cannot cancel — already processed",
-  "ยกเลิกคำขอแล้ว": "Request cancelled", "เฉพาะผู้จัดการ": "Managers only", "ประเภทไม่ถูกต้อง": "Invalid type",
-  "รหัสเครื่องไม่ถูกต้อง": "Invalid device ID", "เครื่องนี้รอผู้จัดการอนุมัติ": "This device is waiting for manager approval",
+  "ใส่ PIN ผิดหลายครั้ง รอ 15 นาที": "Incorrect PIN too many times. Please wait 15 minutes to try again.",
+  "ชื่อหรือ PIN ไม่ถูกต้อง": "Incorrect Username or PIN",
+  "ยกเลิกไม่ได้ รายการนี้ถูกดำเนินการแล้ว": "Already processed - cannot cancel",
+  "ยกเลิกคำขอแล้ว": "Request cancelled", "เฉพาะผู้จัดการ": "Manager Only", "ประเภทไม่ถูกต้อง": "Invalid type",
+  "รหัสเครื่องไม่ถูกต้อง": "Invalid device ID", "เครื่องนี้รอผู้จัดการอนุมัติ": "This device is waiting for manager approval.",
   "ไม่มีรูปถ่าย": "No photo", "ส่งคำขอแล้ว ⋯ รอผู้จัดการอนุมัติ": "Request sent ⋯ waiting for approval",
-  "เลือกประเภทการลา": "Choose a leave type", "ระบุว่าลาอะไร": "Please describe the leave type", "กรอกเหตุผลการลา": "Enter a reason",
-  "จำนวนวันต้องเป็น 0.5, 1, 1.5 ...": "Days must be 0.5, 1, 1.5 …", "เลือกวันให้ถูกต้อง": "Pick valid dates",
+  "เลือกประเภทการลา": "Choose a leave type", "ระบุว่าลาอะไร": "Please describe the leave type", "กรอกเหตุผลการลา": "Enter your reason",
+  "จำนวนวันต้องเป็น 0.5, 1, 1.5 ...": "Days must be 0.5, 1, 1.5 …", "เลือกวันให้ถูกต้อง": "Choose valid dates",
   "ช่วงวันที่ยาวเกินไป": "Date range is too long", "เลือกวันลาครึ่งวันให้ถูกต้อง": "Pick a valid half-day date",
-  "เลือก Plan A หรือ Plan B": "Choose Plan A or Plan B", "ยังไม่มีสิทธิลาพักร้อน (ต้องทำงานครบ 1 ปี)": "Not eligible for vacation yet (needs 1 year of service)",
-  "เลือกวันให้ครบ": "Complete all dates", "วันที่อยู่นอกช่วงการทำงาน": "Date is outside the employment period",
-  "มีวันหรือช่วงเวลาซ้ำกัน": "Duplicate dates or periods", "รายการนี้ถูกดำเนินการแล้ว": "Already processed",
+  "เลือก Plan A หรือ Plan B": "Choose AM Leave or PM Leave", "ยังไม่มีสิทธิลาพักร้อน (ต้องทำงานครบ 1 ปี)": "Not eligible for vacation yet (needs 1 year of service)",
+  "เลือกวันให้ครบ": "Complete all dates", "วันที่อยู่นอกช่วงการทำงาน": "Work on Day Off",
+  "มีวันหรือช่วงเวลาซ้ำกัน": "Duplicate dates or periods", "รายการนี้ถูกดำเนินการแล้ว": "Processed",
   "ยกเลิกรายการแล้ว": "Cancelled", "อนุมัติแล้ว": "Approved", "ไม่อนุมัติ": "Rejected", "ข้อมูลไม่ถูกต้อง": "Invalid data",
-  "บันทึกตารางแล้ว": "Schedule saved", "กรอกชื่อ": "Enter a name", "มีชื่อนี้แล้ว": "This name already exists", "ไม่พบพนักงาน": "Employee not found",
+  "บันทึกตารางแล้ว": "Schedule saved", "กรอกชื่อ": "Enter your name", "มีชื่อนี้แล้ว": "This name already exists", "ไม่พบพนักงาน": "Employee not found",
   "PIN ต้องเป็นตัวเลข 6 หลัก และไม่ขึ้นต้นด้วย 0": "PIN must be 6 digits and not start with 0",
-  "วันหยุดประจำ ใส่เลข 1-7 คั่นด้วย ,": "Weekly off days: numbers 1–7 separated by commas",
-  "ถอดสิทธิ์หรือลาออกตัวเองไม่ได้": "You can't remove your own manager role or deactivate your own account",
-  "บันทึกข้อมูลพนักงานแล้ว": "Employee saved", "วันที่ไม่ถูกต้อง": "Invalid date", "เพิ่มวันหยุดแล้ว": "Holiday added",
-  "ลบวันหยุดแล้ว": "Holiday removed", "ไม่พบเครื่อง": "Device not found", "บันทึกเครื่องแล้ว": "Device saved",
-  "บันทึกการตั้งค่าแล้ว": "Settings saved", "ไม่รู้จักคำสั่ง": "Unknown command", "จะเหลือพนักงานคนเดียว": "Only one person would be left",
+  "วันหยุดประจำ ใส่เลข 1-7 คั่นด้วย ,": "Weekly Day Off: Numbers 1–7 separated by commas",
+  "ถอดสิทธิ์หรือลาออกตัวเองไม่ได้": "You can't remove your role or deactivate your own account.",
+  "บันทึกข้อมูลพนักงานแล้ว": "Employee saved", "วันที่ไม่ถูกต้อง": "Invalid date", "เพิ่มวันหยุดแล้ว": "Day Off added",
+  "ลบวันหยุดแล้ว": "Day Off removed", "ไม่พบเครื่อง": "Device not found", "บันทึกเครื่องแล้ว": "Device saved",
+  "บันทึกการตั้งค่าแล้ว": "Settings saved", "ไม่รู้จักคำสั่ง": "Unknown command", "จะเหลือพนักงานคนเดียว": "Only 1 staff would remain on duty.",
   "ลงเวลาซ้ำ": "Already recorded", "กรอกเหตุผลที่ไม่ตรวจ IP": "Enter the reason for skipping the IP check", "บัญชีผู้จัดการไม่ต้องลงเวลา": "The manager account does not check in/out", "PIN ผู้จัดการต้องยาว 8-30 ตัวอักษร ไม่มีเว้นวรรค": "Manager PIN must be 8–30 characters with no spaces", "รูปไม่ถูกต้องหรือใหญ่เกินไป": "Invalid or too large photo", "บันทึกโปรไฟล์แล้ว": "Profile saved",
   "PIN เดิมไม่ถูกต้อง": "Current PIN is incorrect", "PIN ใหม่ต้องไม่ซ้ำกับ PIN เดิม": "New PIN must differ from the current one", "เปลี่ยน PIN แล้ว": "PIN changed"
 };
+const MSGTH = {"วันที่อยู่นอกช่วงการทำงาน": "ทำงานในวันหยุด", "ใส่ PIN ผิดหลายครั้ง รอ 15 นาที": "คุณใส่ PIN ผิดหลายครั้ง กรุณารอ 15 นาที", "ชื่อหรือ PIN ไม่ถูกต้อง": "ชื่อผู้ใช้หรือ PIN ไม่ถูกต้อง", "ยกเลิกไม่ได้ รายการนี้ถูกดำเนินการแล้ว": "รายการนี้ถูกดำเนินการแล้ว ไม่สามารถยกเลิกได้", "เฉพาะผู้จัดการ": "เฉพาะผู้จัดการ", "เครื่องนี้รอผู้จัดการอนุมัติ": "อุปกรณ์นี้กำลังรอผู้จัดการอนุมัติ", "กรอกเหตุผลการลา": "กรอกเหตุผลการลา", "เลือกวันให้ถูกต้อง": "เลือกวันที่ให้ถูกต้อง", "เลือก Plan A หรือ Plan B": "เลือก ลาเช้า หรือ ลาบ่าย", "รายการนี้ถูกดำเนินการแล้ว": "รายการนี้ถูกดำเนินการแล้ว", "กรอกชื่อ": "กรุณากรอกชื่อ", "ไม่พบพนักงาน": "ไม่พบข้อมูลพนักงาน", "วันหยุดประจำ ใส่เลข 1-7 คั่นด้วย ,": "วันหยุดประจำสัปดาห์ ใส่เลข 1-7 คั่นด้วย ,", "ถอดสิทธิ์หรือลาออกตัวเองไม่ได้": "ไม่สามารถถอดสิทธิ์หรือพ้นสภาพตัวเองได้", "เพิ่มวันหยุดแล้ว": "เพิ่มวันหยุดแล้ว", "ลบวันหยุดแล้ว": "ลบวันหยุดแล้ว", "ไม่พบเครื่อง": "ไม่พบอุปกรณ์", "บันทึกเครื่องแล้ว": "บันทึกอุปกรณ์", "ไม่รู้จักคำสั่ง": "คำสั่งที่ไม่รู้จัก", "จะเหลือพนักงานคนเดียว": "คงเหลือพนักงานเพียง 1 คน"};
 function dayEn(s) {   // "พ. 20/1/2570" -> "Wed 20 Jan 2027"
   return s.replace(/(จ\.|อ\.|พฤ\.|พ\.|ศ\.|ส\.|อา\.) (\d+)\/(\d+)\/(\d{4})/g, (_, w, d, m, y) => DAYEN[w] + " " + d + " " + MON3[m - 1] + " " + (y - 543));
 }
 function tm(m) {
   if (!m) return "";
   m = String(m);
-  if (MSG[m]) return MSG[m] + " · " + m;
+  if (MSG[m]) return MSG[m] + " · " + (MSGTH[m] || m);
   const s = dayEn(m);
   const rules = [
     [/^ต้องใช้ Wi-Fi ของร้าน \(IP ตอนนี้: (.*)\)$/, x => "Please use the shop Wi-Fi (current IP: " + x[1] + ")"],
@@ -495,7 +496,7 @@ function legend() {
   const i = (bg, en, th) => el("span", null, el("i", { style: "background:" + bg }), en, el("small", { className: "th" }, th));
   return el("div", { className: "legend" }, i("#a9c6f2", "IN/OUT scheduled", "เวลาตามตาราง"), i("#3a79d6", "Saturday", "เสาร์"),
     i("#7c4dcc", "Half day (A = off in the afternoon, B = off in the morning)", "ครึ่งวัน"), i("#ffd400", "OFF = day off", "วันหยุด"), i("#ffb866", "Leave", "ลา"),
-    i("#e60000", "Shop closed (OFF)", "ร้านปิด"), i("#f9c9c6", "Absent", "ขาด"),
+    i("#e60000", "Closed Day", "วันหยุดทำการ"), i("#f9c9c6", "Absent", "ขาด"),
     el("span", null, "TIME: ", el("b", { className: "good" }, "green"), " on time · ", el("b", { className: "bad" }, "red"), " late / early out · ", el("b", { className: "dot" }, "⋯"), " pending",
       el("small", { className: "th" }, "เขียว ตรงเวลา · แดง สาย/ออกก่อน · ⋯ รออนุมัติ")));
 }
@@ -523,7 +524,11 @@ function sheetTable(data, o) {
     ["IN", "TIME", "OUT", "TIME"].forEach((x, k) => R[k].append(el("td", { className: "lb" }, x)));
     for (let i = 0; i < n; i++) {
       if (closed[i]) {
-        if (pi === 0) R[0].append(el("td", { className: "cl", rowspan: P.length * 4 }, el("span", { className: "v" }, "OFF")));
+        if (o && o.onCell) {   // หน้าผู้จัดการ: วันร้านปิด (เช่น อาทิตย์) กดแก้ไขรายคนได้ เผื่อมีคนมาทำงาน/ลงเวลานอก IP
+          const td = el("td", { className: "cl", rowspan: 4, style: "cursor:pointer" }, el("span", { className: "v" }, "OFF"));
+          td.onclick = () => o.onCell(p, ds(i + 1), p.days[i]);
+          R[0].append(td);
+        } else if (pi === 0) R[0].append(el("td", { className: "cl", rowspan: P.length * 4 }, el("span", { className: "v" }, "OFF")));
         continue;
       }
       const f = infos[pi][i], click = o && o.onCell ? () => o.onCell(p, ds(i + 1), p.days[i]) : null;
@@ -555,7 +560,7 @@ function sheetBox(data, o) {
 // ===== ส่งออก PDF / รูป / พิมพ์ (เฉพาะผู้จัดการ) =====
 // spec = { orient: "landscape" | "portrait", pages: [element], name, files: [ชื่อไฟล์รูปของแต่ละหน้า] }
 async function pageCanvases(spec) {
-  if (!window.html2canvas || !window.jspdf) { say("Cannot load the file builder — check your internet · โหลดไม่ได้"); return null; }
+  if (!window.html2canvas || !window.jspdf) { say("Cannot download — check your internet · ดาวน์โหลดไม่ได้"); return null; }
   const box = $("exportSheet"); box.style.zoom = ""; box.replaceChildren(...spec.pages);
   spec.pages.forEach(x => x.fit && x.fit());
   const out = [];
@@ -565,7 +570,7 @@ async function pageCanvases(spec) {
   return out;
 }
 async function downloadPdf(spec) {
-  say("Building PDF… · กำลังสร้าง PDF", true);
+  say("Create PDF… · กำลังสร้าง PDF", true);
   const cvs = await pageCanvases(spec); if (!cvs) return;
   const land = spec.orient === "landscape", mw = land ? 281 : 194, mh = land ? 194 : 281, PW = land ? 297 : 210;
   const pdf = new window.jspdf.jsPDF({ orientation: spec.orient, unit: "mm", format: "a4" });
@@ -578,7 +583,7 @@ async function downloadPdf(spec) {
   pdf.save(spec.name + ".pdf"); say("PDF downloaded (" + cvs.length + " page" + (cvs.length > 1 ? "s" : "") + ", A4) · ดาวน์โหลดแล้ว");
 }
 async function downloadPng(spec) {
-  say("Building image… · กำลังสร้างรูป", true);
+  say("Create image… · กำลังสร้างรูปภาพ", true);
   const cvs = await pageCanvases(spec); if (!cvs) return;
   for (let i = 0; i < cvs.length; i++) {
     const b = await new Promise(r => cvs[i].toBlob(r, "image/png"));
@@ -655,11 +660,11 @@ function personView(p, month, onCell) {
 // รายละเอียดวัน (พนักงานดูอย่างเดียว)
 function showDay(p, ds, day) {
   const f = info(day, ds), d = $("dlg");
-  const names = { work: "Full day", half: "Half day", off: "Day off", leave: "Leave", hol: "Shop closed", na: "" };
+  const names = { work: "Full day", half: "Half day", off: "Day off", leave: "Leave", hol: "Closed Day", na: "" };
   const row = (a, b) => b ? el("p", { style: "margin:6px 0" }, el("b", null, a + " "), b) : null;
   d.oncancel = null;
   d.replaceChildren(...[el("h3", null, thDate(ds)),
-    row("Status:", (names[f.k] || "") + (f.label && f.k !== "off" ? " (" + lvEn(f.label) + ")" : "") + (f.plan ? " · Plan " + f.plan : "")),
+    row("Status:", (names[f.k] || "") + (f.label && f.k !== "off" ? " (" + lvEn(f.label) + ")" : "") + (f.plan ? " · " + (f.plan === "A" ? "PM Leave" : "AM Leave") : "")),
     row("Scheduled:", f.sched),
     row("Check-in:", f.in ? f.in.t + (f.in.abs ? "" : f.in.bad ? " (late)" : " (on time)") : ""),
     row("Check-out:", f.out ? f.out.t + (f.out.bad ? " (left early)" : " (on time)") : ""),
@@ -670,7 +675,7 @@ function showDay(p, ds, day) {
 
 // ===== คำขอ =====
 function describe(r) {
-  const part = x => x.p === "F" ? "full day" : r.kind === "leave" ? (x.p === "PM" ? "Plan A (leave PM)" : "Plan B (leave AM)") : x.p === "AM" ? "morning" : "afternoon";
+  const part = x => x.p === "F" ? "full day" : r.kind === "leave" ? (x.p === "PM" ? "PM Leave" : "AM Leave") : x.p === "AM" ? "morning" : "afternoon";
   const s = x => thDate(x.d) + " " + part(x);
   if (r.kind === "leave") return r.slots.map(s).join(", ");
   const w = (x, on) => thDate(x.d) + " " + (x.p === "F" ? "full day" : x.p === "AM" ? "morning" : "afternoon");
@@ -699,9 +704,9 @@ function buildDates() {
     for (let i = 1; i <= Math.floor(a); i++)
       box.append(lab("Full day " + i, "ลาเต็มวัน", el("input", { type: "date", className: "fullday", required: true })));
     box.append(lab("Half-day date (0.5)", "วันลาครึ่งวัน", dateInput("halfDate")),
-      lab("Plan", "รูปแบบ", el("select", { id: "plan", required: true },
-        new Option("-- choose a plan --", ""),
-        new Option("Plan A: work morning, leave afternoon", "A"), new Option("Plan B: leave morning, work afternoon", "B"))),
+      lab("Leave Session", "รูปแบบ", el("select", { id: "plan", required: true },
+        new Option("Session Selection", ""),
+        new Option("AM Leave", "B"), new Option("PM Leave", "A"))),
       el("small", null, "Mon–Fri split at 14:00 (10–14 / 14–18) · Saturday (9–14 / 14–19)"));
   }
 }
@@ -714,9 +719,9 @@ async function submit(body, reset) {
   let res = await api(body);
   if (res && res.status === "confirm") {
     say("");
-    const go = await ask(["⚠️ Only one person left", el("small", { className: "th" }, "จะเหลือเพียงคนเดียว")],
+    const go = await ask(["⚠️ Warning: Only 1 staff would remain on duty.", el("small", { className: "th" }, "แจ้งเตือน คงเหลือพนักงานเพียง 1 คน")],
       [...res.data.map(x => tm(x)), el("p", null, "Do you still confirm taking time off in these periods?", el("small", { className: "th", style: "display:block;margin:0" }, "ยังยืนยันจะหยุดในวันเวลาดังกล่าวหรือไม่"))], "Yes, confirm", "No, clear form");
-    if (!go) { reset(); return say("Form cleared — please fill it in again · ล้างข้อมูลแล้ว"); }
+    if (!go) { reset(); return say("Cleared — Please fill in again. · ล้างข้อมูลแล้ว"); }
     res = await api(Object.assign({ force: true }, body));
   }
   if (!res) return;
@@ -764,7 +769,7 @@ const inp = (value, type) => el("input", { type: type || "text", value: value ==
 function editCell(p, date, day) {
   const d = $("dlg");
   const mode = el("select", null, new Option("Normal (weekly off / swaps)", ""), new Option("Work full day", "FULL"),
-    new Option("Day off (OFF)", "OFF"), new Option("Work morning, off afternoon (A)", "AM"), new Option("Off morning, work afternoon (B)", "PM"));
+    new Option("Day off (OFF)", "OFF"), new Option("PM Leave", "AM"), new Option("AM Leave", "PM"));
   mode.value = day.ov;
   const note = el("input", { value: day.note, maxLength: 30, placeholder: "e.g. ENG, MATH, ELMO 8:00-12:00" });
   const noip = el("input", { type: "checkbox", checked: !!day.noip, style: "width:auto" });
@@ -772,7 +777,7 @@ function editCell(p, date, day) {
   const whyBox = field(["Reason for skipping the IP check (required)", "เหตุผลที่ไม่ตรวจ IP"], why);
   whyBox.hidden = !noip.checked; noip.onchange = () => { whyBox.hidden = !noip.checked; };
   const rec = k => day[k] ? el("p", null, (k === "in" ? "In " : "Out ") + day[k].time + " (" + (AST[day[k].status] || day[k].status) + ") ",
-    /^https:\/\/drive\.google\.com\//.test(day[k].url) ? el("a", { href: day[k].url, target: "_blank", rel: "noopener" }, "View photo") : "") : null;
+    /^https:\/\/drive\.google\.com\//.test(day[k].url) ? el("a", { href: day[k].url, target: "_blank", rel: "noopener" }, "Adjust", el("small", { className: "th", style: "margin-left:6px" }, "ปรับแก้ไขวันนี้")) : "") : null;
   d.oncancel = null;
   d.replaceChildren(...[el("h3", null, (p.nick || p.name) + " · " + thDate(date)), rec("in"), rec("out"),
     field(["Adjust this day", "ปรับตารางวันนี้"], mode), field(["Note in table", "โน้ตในตาราง"], note),
@@ -799,10 +804,10 @@ function editEmp(e) {
   const boxes = days.map((t, i) => el("input", { type: "checkbox", value: String(i + 1), checked: off.includes(String(i + 1)), style: "width:auto" }));
   d.oncancel = null;
   d.replaceChildren(el("h3", null, isNew ? "Add employee" : "Edit " + e.name),
-    field(["Name (short name used to sign in)", "ชื่อที่ใช้ล็อกอิน"], f.name), field(["Full name (real first name & surname)", "ชื่อ-นามสกุลจริง"], f.full), field(["Position", "ตำแหน่ง"], f.position), field(["PIN (employees: 6 digits · manager: 8+ characters)", "รหัส"], f.pin),
-    lab("Weekly days off", "วันหยุดประจำ", el("div", null, ...boxes.map((b, i) => el("span", { style: "margin-right:8px;white-space:nowrap" }, b, days[i])))),
-    el("div", { className: "row" }, field(["Start date", "วันเริ่มงาน"], f.start), field(["End date", "วันลาออก"], f.end)),
-    el("div", { className: "row" }, field(["Sick / yr", "ป่วย"], f.sick), field(["Personal / yr", "กิจ"], f.personal), field(["Vacation / yr", "พักร้อน"], f.vacation)),
+    field(["Username", "ชื่อผู้ใช้"], f.name), field(["First name & Last name", "ชื่อ-นามสกุล"], f.full), field(["Position", "ตำแหน่ง"], f.position), field(["PIN (employees: 6 digits · manager: 8+ characters)", "รหัส"], f.pin),
+    lab("Weekly days off", "วันหยุดประจำสัปดาห์", el("div", null, ...boxes.map((b, i) => el("span", { style: "margin-right:8px;white-space:nowrap" }, b, days[i])))),
+    el("div", { className: "row" }, field(["Employment Start", "วันที่เข้าทำงาน"], f.start), field(["Employment End", "วันสิ้นสุดสถานะพนักงาน"], f.end)),
+    el("div", { className: "row" }, field(["Sick Leave (Day/Year)", "ลาป่วย (วัน/ปี)"], f.sick), field(["Personal Leave (Day/Year)", "ลากิจ (วัน/ปี)"], f.personal), field(["Annual Leave (Day/Year)", "ลาพักร้อน (วัน/ปี)"], f.vacation)),
     el("label", null, f.admin, " Manager ", el("small", { className: "th" }, "เป็นผู้จัดการ")),
     el("div", { className: "row" }, btn("Close", "soft", () => d.close()), btn("Save", "green", async () => {
       const emp = { off: boxes.filter(b => b.checked).map(b => b.value).join(","), admin: f.admin.checked };
@@ -835,7 +840,7 @@ function renderRequests() {
     const acts = r.status === "รออนุมัติ"
       ? [btn("Approve", "green", () => decide(r, "yes")), btn("Reject", "red", () => decide(r, "no"))]
       : r.status === "อนุมัติ" ? [btn("Cancel this entry", "soft small", async () => {
-          if (await ask("Cancel the entry of " + r.name + "?", [describe(r)])) act({ action: "decide", id: r.id, to: "cancel" });
+          if (await ask("Cancel " + r.name + " item?", [describe(r)])) act({ action: "decide", id: r.id, to: "cancel" });
         })] : [];
     const c = reqCard(r, ...acts);
     c.prepend(el("div", null, el("b", null, "👤 " + r.name), el("small", { style: "margin-left:8px;color:var(--mute)" }, "Sent " + r.sent)));
@@ -869,7 +874,7 @@ function sumTable(b, grid, leaveOnly) {
     el("h4", null, leaveOnly ? "Leave Balance " : "Attendance & Leave Summary ", el("small", { className: "th" }, (leaveOnly ? "วันลาคงเหลือ" : "สรุปการมาทำงานและวันลา") + " · leave balance of " + year + " (left / yearly quota)")),
     el("div", { className: "scroll" }, el("table", { className: "plain sumt" },
       el("tr", null, th("Name", "ชื่อ"), ...(leaveOnly ? [] : [th("Days present", "มาทำงาน"), th("Late", "สาย"), th("Early out", "ออกก่อน"), th("Absent", "ขาด"), th("Leave (days)", "ลา")]),
-        th("Sick left", "ป่วย"), th("Personal left", "กิจ"), th("Vacation left", "พักร้อน"), th("Other used", "อื่นๆ")),
+        th("Sick Leave", "ลาป่วย"), th("Personal Leave", "ลากิจ"), th("Annual Leave", "ลาพักร้อน"), th("Other Leave", "ลาอื่น ๆ")),
       ...grid.map(p => {
         const n = statNums(p, b.month), bl = yearBal(b, p.name);
         return el("tr", null, el("td", null, p.nick || p.name),
@@ -961,7 +966,7 @@ function actualPage(p, b, onRow) {
 
 function sumSpec() {
   const b = boss, g = b.grid.filter(p => sumPick.has(p.name));
-  if (!g.length) { say("Tick at least one person first · เลือกอย่างน้อย 1 คน"); return null; }
+  if (!g.length) { say("Select at least one person... · เลือกอย่างน้อย 1 คน"); return null; }
   if (sumMode === "plan") return { orient: "landscape", pages: [planPage(b, g)], name: "Plan_" + b.month, files: ["Plan_" + b.month] };
   return { orient: "portrait", pages: g.map(p => actualPage(p, b)), name: "Actual_" + b.month, files: g.map(p => "Actual_" + b.month + "_" + p.name) };
 }
@@ -976,9 +981,9 @@ function renderSummary() {
     const g = b.grid.filter(p => sumPick.has(p.name));
     if (!g.length) return body.replaceChildren(card(el("small", null, "Tick at least one person above · ติ๊กเลือกคนด้านบนอย่างน้อย 1 คน")));
     if (sumMode === "plan") return body.replaceChildren(card(sumTable(b, g)), card(sheetBox({ month: b.month, holidays: b.holidays, grid: g }, { onCell: editCell }), legend(),
-      el("small", { style: "color:var(--mute)" }, "Tap a cell to adjust the day, add a note, or allow check-in/out outside the shop · แตะช่องเพื่อแก้ไข")));
+      el("small", { style: "color:var(--mute)" }, "Tap to adjust · แตะเพื่อแก้ไข")));
     const z = Math.min(1, (Math.min(innerWidth, 1000) - 44) / 640);
-    body.replaceChildren(el("small", { style: "color:var(--mute);display:block;margin:0 4px 8px" }, "Tap a row to adjust that day · แตะแถวเพื่อแก้ไข"),
+    body.replaceChildren(el("small", { style: "color:var(--mute);display:block;margin:0 4px 8px" }, "Tap to adjust · แตะแถวเพื่อแก้ไข"),
       ...g.map(p => el("div", { className: "card apwrap" }, el("div", { style: "zoom:" + z }, actualPage(p, b, editCell)))));
   };
   const chips = el("div", { className: "picks" }, ...b.grid.map(p => {
@@ -988,7 +993,7 @@ function renderSummary() {
     return el("label", { className: "pick" }, c, " " + (p.nick || p.name));
   }));
   const setAll = on => { chips.querySelectorAll("input").forEach(c => { c.checked = on; on ? sumPick.add(c.dataset.n) : sumPick.delete(c.dataset.n); }); paint(); };
-  const seg = el("div", { className: "seg" }, ...[["plan", "Plan", "ตามตาราง"], ["actual", "Actual", "เวลาจริง"]].map(([k, en, th]) =>
+  const seg = el("div", { className: "seg" }, ...[["plan", "Schedule", "ตามตาราง"], ["actual", "Actual", "เวลาจริง"]].map(([k, en, th]) =>
     el("button", { type: "button", className: k === sumMode ? "on" : "", onclick: () => { sumMode = k; renderSummary(); } }, en, el("small", { className: "th" }, th))));
   const go = fn => () => { const s = sumSpec(); if (s) fn(s); };
   root.replaceChildren(
@@ -1071,7 +1076,7 @@ function renderMe() {
 function renderTiles() {
   if (!me) return;
   const items = [["clock", "Check In / Check Out", "ลงเวลาเข้า-ออกงาน", "#3f9c35"], ["sheet", "Work Schedule", "ตารางบันทึกเวลาทำงาน", "#0072bc"],
-    ["leave", "Leave & Day Off Requests", "แจ้งวันลา / สลับวันหยุด", "#f28c28"],
+    ["leave", "Leave Request / Swap Day Off", "แจ้งวันลา", "#f28c28"],
     ["settings", "Settings", "ตั้งค่า", "#14395e"]];
   const adminItems = [["requests", "Requests", "คำขอลา / สลับวันหยุด", "#f28c28"], ["summary", "Summary", "สรุปและตารางลงเวลา", "#0072bc"], ["manage", "Management", "จัดการ", "#14395e"]];
   $("tiles").classList.toggle("t3", me.admin);
@@ -1120,7 +1125,7 @@ function logout() {
   $("app").hidden = true; $("login").hidden = false; document.body.classList.remove("wide");
 }
 $("enter").onclick = async () => {
-  if (!$("pin").value) return say("Enter your PIN · ใส่ PIN ก่อน");
+  if (!$("pin").value) return say("Enter your Password · ใส่รหัสผ่านก่อน");
   const who = { name: $("name").value, pin: $("pin").value };
   homeMonth = "";
   if (!await refreshMe(who)) return;
@@ -1250,22 +1255,22 @@ function renderBoss() {
   myFold.querySelector("details").addEventListener("toggle", e => { if (e.target.open) my.load(); });
   $("bossView").replaceChildren(
     fold(["Leave Balances", "สิทธิลาคงเหลือ"], el("div", { className: "scroll" }, el("table", { className: "plain" },
-      el("tr", null, ...["Name", "Sick", "Personal", "Vacation", "Other (used)"].map(x => el("th", null, x))),
+      el("tr", null, ...["Name", "Sick Leave", "Personal Leave", "Annual Leave", "Other Leave"].map(x => el("th", null, x))),
       ...b.balances.map(p => el("tr", null, el("td", null, p.name), ...LEAVES.map(k => el("td", null, left(p.balances[k])))))))),
     fold(["Employees", "พนักงาน"], btn("+ Add employee", "green block", () => editEmp()),
       ...b.employees.map(e => el("div", { className: "item row" },
         el("span", null, e.name + " · " + e.position + (e.end ? " (resigned " + thDate(e.end) + ")" : "")),
         btn("Edit", "soft small", () => editEmp(e))))),
-    fold(["Shop Holidays", "วันหยุดร้าน"], el("div", { className: "row" }, field(["From", "ตั้งแต่"], hfrom), field(["To", "ถึง"], hto)), field(["Holiday name", "ชื่อวันหยุด"], hname),
+    fold(["Closed Day", "วันหยุดทำการ"], el("div", { className: "row" }, field(["From", "ตั้งแต่"], hfrom), field(["To", "ถึง"], hto)), field(["Holiday Detail", "รายละเอียดวันหยุด"], hname),
       btn("Add holiday", "navy block", () => act({ action: "addHoliday", from: hfrom.value, to: hto.value, label: hname.value })),
       ...Object.keys(b.holidays).sort().filter(d => d.slice(0, 7) >= b.month).map(d => el("div", { className: "item row" },
         el("span", null, thDate(d) + " " + b.holidays[d]), btn("Delete", "soft small", () => act({ action: "delHoliday", date: d }))))),
-    fold(["Devices", "เครื่องลงเวลา"], ...empty(b.devices.map(x => {
+    fold(["Devices", "อุปกรณ์"], ...empty(b.devices.map(x => {
       const label = el("input", { value: x.name, placeholder: "Device name (" + x.id.slice(0, 8) + ")" });
       return el("div", { className: "item row" }, label, btn(x.ok ? "Revoke" : "Approve", "small " + (x.ok ? "soft" : "green"),
         () => act({ action: "device", id: x.id, label: label.value, approve: !x.ok })));
     }))),
-    fold(["Shop Settings", "ตั้งค่าร้าน"], field(["Shop IP addresses (comma-separated)", "IP ร้าน"], ips),
+    fold(["Institution Settings", "ตั้งค่า(สำหรับสถาบัน)"], field(["Institution IP addresses (comma-separated)", "IP ของสถาบัน"], ips),
       btn("Use my current IP (must be on shop Wi-Fi)", "soft block", async () => ips.value = await getIp()),
       field(["Start date for absence counting", "วันเริ่มใช้ระบบ"], start), field(["Grace period (minutes)", "ผ่อนผันสาย"], grace),
       btn("Save settings", "navy block", () => act({ action: "settings", ips: ips.value, start: start.value, grace: grace.value }))),
