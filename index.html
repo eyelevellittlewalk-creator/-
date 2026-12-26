@@ -300,7 +300,6 @@ nav button i { background:var(--red); color:#fff; border-radius:10px; font-style
     <form class="card" id="leaveForm">
       <h3>Leave Request <small class="th">แจ้งวันลา</small></h3>
       <label>Leave type <small class="th">ประเภท</small><select id="ltype"><option value="ลาป่วย">Sick leave · ลาป่วย</option><option value="ลากิจ">Personal leave · ลากิจ</option><option value="ลาพักร้อน">Vacation · ลาพักร้อน</option><option value="ลาอื่นๆ">Other · อื่น ๆ</option></select></label>
-      <label id="otherBox" hidden>What kind of leave? <small class="th">ลาอะไร</small><input id="other" maxlength="30"></label>
       <label>Number of days (e.g. 1, 0.5, 2.5) <small class="th">จำนวนวัน</small><input id="amount" type="number" step="0.5" min="0.5" max="31"></label>
       <div id="dates"></div>
       <label>Reason <small class="th">เหตุผลการลา</small><textarea id="reason" rows="2" maxlength="200"></textarea></label>
@@ -737,8 +736,7 @@ function buildDates() {
   }
 }
 $("amount").oninput = buildDates;
-$("ltype").onchange = () => $("otherBox").hidden = $("ltype").value !== "ลาอื่นๆ";
-function resetLeave() { $("leaveForm").reset(); $("dates").replaceChildren(); $("otherBox").hidden = true; }
+function resetLeave() { $("leaveForm").reset(); $("dates").replaceChildren(); }
 
 // ส่งคำขอ ถ้าจะเหลือคนเดียวให้ถามก่อน
 async function submit(body, reset) {
@@ -759,7 +757,7 @@ $("leaveForm").onsubmit = e => {
   const v = id => $(id) ? $(id).value : "";
   if (!v("amount")) return say("Enter the number of days · กรอกจำนวนวัน");
   if (!v("reason").trim()) return say("Enter a reason · กรอกเหตุผลการลา");
-  submit({ action: "leave", type: v("ltype"), other: v("other"), amount: v("amount"), from: v("from"), to: v("to"),
+  submit({ action: "leave", type: v("ltype"), amount: v("amount"), from: v("from"), to: v("to"),
     days: [...document.querySelectorAll(".fullday")].map(x => x.value), halfDate: v("halfDate"), plan: v("plan"), reason: v("reason") }, resetLeave);
 };
 
