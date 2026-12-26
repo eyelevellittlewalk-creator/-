@@ -292,6 +292,7 @@ nav button i { background:var(--red); color:#fff; border-radius:10px; font-style
   <div class="sub"><div class="seg" id="lseg">
     <button data-p="req" class="on">Leave Request<small class="th">แจ้งวันลา</small></button>
     <button data-p="swap">Day Off Change<small class="th">แจ้งเปลี่ยนวันหยุด</small></button>
+    <button data-p="fix">Time Correction<small class="th">ขอแก้ไขเวลา</small></button>
     <button data-p="mine">My Requests<small class="th">สถานะ</small></button>
   </div></div>
   <div id="p-req">
@@ -314,6 +315,16 @@ nav button i { background:var(--red); color:#fff; border-radius:10px; font-style
       <label>Replacement Date <small class="th">วันที่มาทำงาน</small></label><div id="works"></div>
       <button type="button" class="soft small" id="addWork">+ Add work day</button>
       <label>Reason <small class="th">เหตุผล</small><textarea id="sreason" rows="2" maxlength="200"></textarea></label>
+      <button class="navy block">Submit request <small class="th">ยืนยันส่งคำขอ</small></button>
+    </form>
+  </div>
+  <div id="p-fix" hidden>
+    <form class="card" id="fixForm">
+      <h3>Time Correction <small class="th">ขอแก้ไขเวลาเข้า-ออกงาน</small></h3>
+      <label>Date <small class="th">วันที่ต้องการแก้ไข</small><input id="fixDate" type="date" required></label>
+      <label>Check In / Check Out <small class="th">เข้างาน / ออกงาน</small><select id="fixType"><option value="IN">Check In · เข้างาน</option><option value="OUT">Check Out · ออกงาน</option></select></label>
+      <label>Correct time <small class="th">เวลาที่ถูกต้อง</small><input id="fixTime" type="time" required></label>
+      <label>Reason <small class="th">เหตุผล</small><textarea id="fixReason" rows="2" maxlength="200"></textarea></label>
       <button class="navy block">Submit request <small class="th">ยืนยันส่งคำขอ</small></button>
     </form>
   </div>
@@ -368,8 +379,9 @@ const thDate = d => Number(d.slice(8)) + " " + MON3[Number(d.slice(5, 7)) - 1] +
 // ===== แปลข้อความจากเซิร์ฟเวอร์ (ไทย) เป็น อังกฤษ · ไทย =====
 const DAYEN = { "จ.": "Mon", "อ.": "Tue", "พ.": "Wed", "พฤ.": "Thu", "ศ.": "Fri", "ส.": "Sat", "อา.": "Sun" };
 const MSG = {
-  "ใส่ PIN ผิดหลายครั้ง รอ 15 นาที": "Incorrect PIN too many times. Please wait 15 minutes to try again.",
-  "ชื่อหรือ PIN ไม่ถูกต้อง": "Incorrect Username or PIN",
+  "เลือกเวลาให้ถูกต้อง": "Enter a valid time", "มีคำขอแก้ไขเวลานี้รออยู่แล้ว": "A correction for this time is already pending", "กรอกเหตุผล": "Enter a reason",
+  "ใส่ PIN ผิดหลายครั้ง รอ 15 นาที": "Incorrect Password too many times. Please wait 15 minutes to try again.",
+  "ชื่อหรือ PIN ไม่ถูกต้อง": "Incorrect Username or Password",
   "ยกเลิกไม่ได้ รายการนี้ถูกดำเนินการแล้ว": "Already processed - cannot cancel",
   "ยกเลิกคำขอแล้ว": "Request cancelled", "เฉพาะผู้จัดการ": "Manager Only", "ประเภทไม่ถูกต้อง": "Invalid type",
   "รหัสเครื่องไม่ถูกต้อง": "Invalid device ID", "เครื่องนี้รอผู้จัดการอนุมัติ": "This device is waiting for manager approval.",
@@ -382,16 +394,16 @@ const MSG = {
   "มีวันหรือช่วงเวลาซ้ำกัน": "Duplicate dates or periods", "รายการนี้ถูกดำเนินการแล้ว": "Processed",
   "ยกเลิกรายการแล้ว": "Cancelled", "อนุมัติแล้ว": "Approved", "ไม่อนุมัติ": "Rejected", "ข้อมูลไม่ถูกต้อง": "Invalid data",
   "บันทึกตารางแล้ว": "Schedule saved", "กรอกชื่อ": "Enter your name", "มีชื่อนี้แล้ว": "This name already exists", "ไม่พบพนักงาน": "Employee not found",
-  "PIN ต้องเป็นตัวเลข 6 หลัก และไม่ขึ้นต้นด้วย 0": "PIN must be 6 digits and not start with 0",
+  "PIN ต้องเป็นตัวเลข 6 หลัก และไม่ขึ้นต้นด้วย 0": "Password must be 6 digits and not start with 0",
   "วันหยุดประจำ ใส่เลข 1-7 คั่นด้วย ,": "Weekly Day Off: Numbers 1–7 separated by commas",
   "ถอดสิทธิ์หรือลาออกตัวเองไม่ได้": "You can't remove your role or deactivate your own account.",
   "บันทึกข้อมูลพนักงานแล้ว": "Employee saved", "วันที่ไม่ถูกต้อง": "Invalid date", "เพิ่มวันหยุดแล้ว": "Day Off added",
   "ลบวันหยุดแล้ว": "Day Off removed", "ไม่พบเครื่อง": "Device not found", "บันทึกเครื่องแล้ว": "Device saved",
   "บันทึกการตั้งค่าแล้ว": "Settings saved", "ไม่รู้จักคำสั่ง": "Unknown command", "จะเหลือพนักงานคนเดียว": "Only 1 staff would remain on duty.",
-  "ลงเวลาซ้ำ": "Already recorded", "กรอกเหตุผลที่ไม่ตรวจ IP": "Enter the reason for skipping the IP check", "บัญชีผู้จัดการไม่ต้องลงเวลา": "The manager account does not check in/out", "PIN ผู้จัดการต้องยาว 8-30 ตัวอักษร ไม่มีเว้นวรรค": "Manager PIN must be 8–30 characters with no spaces", "รูปไม่ถูกต้องหรือใหญ่เกินไป": "Invalid or too large photo", "บันทึกโปรไฟล์แล้ว": "Profile saved",
-  "PIN เดิมไม่ถูกต้อง": "Current PIN is incorrect", "PIN ใหม่ต้องไม่ซ้ำกับ PIN เดิม": "New PIN must differ from the current one", "เปลี่ยน PIN แล้ว": "PIN changed"
+  "ลงเวลาซ้ำ": "Already recorded", "กรอกเหตุผลที่ไม่ตรวจ IP": "Enter the reason for skipping the IP check", "บัญชีผู้จัดการไม่ต้องลงเวลา": "The manager account does not check in/out", "PIN ผู้จัดการต้องยาว 8-30 ตัวอักษร ไม่มีเว้นวรรค": "Manager Password must be 8–30 characters with no spaces", "รูปไม่ถูกต้องหรือใหญ่เกินไป": "Invalid or too large photo", "บันทึกโปรไฟล์แล้ว": "Profile saved",
+  "PIN เดิมไม่ถูกต้อง": "Current Password is incorrect", "PIN ใหม่ต้องไม่ซ้ำกับ PIN เดิม": "New Password must differ from the current one", "เปลี่ยน PIN แล้ว": "Password changed"
 };
-const MSGTH = {"วันที่อยู่นอกช่วงการทำงาน": "ทำงานในวันหยุด", "ใส่ PIN ผิดหลายครั้ง รอ 15 นาที": "คุณใส่ PIN ผิดหลายครั้ง กรุณารอ 15 นาที", "ชื่อหรือ PIN ไม่ถูกต้อง": "ชื่อผู้ใช้หรือ PIN ไม่ถูกต้อง", "ยกเลิกไม่ได้ รายการนี้ถูกดำเนินการแล้ว": "รายการนี้ถูกดำเนินการแล้ว ไม่สามารถยกเลิกได้", "เฉพาะผู้จัดการ": "เฉพาะผู้จัดการ", "เครื่องนี้รอผู้จัดการอนุมัติ": "อุปกรณ์นี้กำลังรอผู้จัดการอนุมัติ", "กรอกเหตุผลการลา": "กรอกเหตุผลการลา", "เลือกวันให้ถูกต้อง": "เลือกวันที่ให้ถูกต้อง", "เลือก Plan A หรือ Plan B": "เลือก ลาเช้า หรือ ลาบ่าย", "รายการนี้ถูกดำเนินการแล้ว": "รายการนี้ถูกดำเนินการแล้ว", "กรอกชื่อ": "กรุณากรอกชื่อ", "ไม่พบพนักงาน": "ไม่พบข้อมูลพนักงาน", "วันหยุดประจำ ใส่เลข 1-7 คั่นด้วย ,": "วันหยุดประจำสัปดาห์ ใส่เลข 1-7 คั่นด้วย ,", "ถอดสิทธิ์หรือลาออกตัวเองไม่ได้": "ไม่สามารถถอดสิทธิ์หรือพ้นสภาพตัวเองได้", "เพิ่มวันหยุดแล้ว": "เพิ่มวันหยุดแล้ว", "ลบวันหยุดแล้ว": "ลบวันหยุดแล้ว", "ไม่พบเครื่อง": "ไม่พบอุปกรณ์", "บันทึกเครื่องแล้ว": "บันทึกอุปกรณ์", "ไม่รู้จักคำสั่ง": "คำสั่งที่ไม่รู้จัก", "จะเหลือพนักงานคนเดียว": "คงเหลือพนักงานเพียง 1 คน"};
+const MSGTH = {"วันที่อยู่นอกช่วงการทำงาน": "ทำงานในวันหยุด", "ใส่ PIN ผิดหลายครั้ง รอ 15 นาที": "คุณใส่ รหัสผ่าน ผิดหลายครั้ง กรุณารอ 15 นาที", "ชื่อหรือ PIN ไม่ถูกต้อง": "ชื่อผู้ใช้หรือ รหัสผ่าน ไม่ถูกต้อง", "ยกเลิกไม่ได้ รายการนี้ถูกดำเนินการแล้ว": "รายการนี้ถูกดำเนินการแล้ว ไม่สามารถยกเลิกได้", "เฉพาะผู้จัดการ": "เฉพาะผู้จัดการ", "เครื่องนี้รอผู้จัดการอนุมัติ": "อุปกรณ์นี้กำลังรอผู้จัดการอนุมัติ", "กรอกเหตุผลการลา": "กรอกเหตุผลการลา", "เลือกวันให้ถูกต้อง": "เลือกวันที่ให้ถูกต้อง", "เลือก Plan A หรือ Plan B": "เลือก ลาเช้า หรือ ลาบ่าย", "รายการนี้ถูกดำเนินการแล้ว": "รายการนี้ถูกดำเนินการแล้ว", "กรอกชื่อ": "กรุณากรอกชื่อ", "ไม่พบพนักงาน": "ไม่พบข้อมูลพนักงาน", "วันหยุดประจำ ใส่เลข 1-7 คั่นด้วย ,": "วันหยุดประจำสัปดาห์ ใส่เลข 1-7 คั่นด้วย ,", "ถอดสิทธิ์หรือลาออกตัวเองไม่ได้": "ไม่สามารถถอดสิทธิ์หรือพ้นสภาพตัวเองได้", "เพิ่มวันหยุดแล้ว": "เพิ่มวันหยุดแล้ว", "ลบวันหยุดแล้ว": "ลบวันหยุดแล้ว", "ไม่พบเครื่อง": "ไม่พบอุปกรณ์", "บันทึกเครื่องแล้ว": "บันทึกอุปกรณ์", "ไม่รู้จักคำสั่ง": "คำสั่งที่ไม่รู้จัก", "จะเหลือพนักงานคนเดียว": "คงเหลือพนักงานเพียง 1 คน"};
 function dayEn(s) {   // "พ. 20/1/2570" -> "Wed 20 Jan 2027"
   return s.replace(/(จ\.|อ\.|พฤ\.|พ\.|ศ\.|ส\.|อา\.) (\d+)\/(\d+)\/(\d{4})/g, (_, w, d, m, y) => DAYEN[w] + " " + d + " " + MON3[m - 1] + " " + (y - 543));
 }
@@ -480,13 +492,13 @@ function info(day, ds) {
   r.k = half ? "half" : "work";
   r.plan = half ? (am ? "A" : "B") : "";
   r.sched = sin ? sin + "–" + sout : "";
-  r.in = day.in ? { t: day.in.time, bad: !!sin && mins(day.in.time) > mins(sin) } : day.absent ? { t: "Absent", abs: true } : null;
-  r.out = day.out ? { t: day.out.time, bad: !!sout && mins(day.out.time) < mins(sout) } : null;
+  r.in = day.in ? { t: day.in.time, bad: !!sin && mins(day.in.time) > mins(sin), fix: !!day.in.fix } : day.absIn ? { t: "Absent", abs: true } : null;
+  r.out = day.out ? { t: day.out.time, bad: !!sout && mins(day.out.time) < mins(sout), fix: !!day.out.fix } : day.absOut ? { t: "Absent", abs: true } : null;
   r.lvLabel = lv ? lv.type : "";
   return r;
 }
 const line = (x, future) => !x ? el("div", { className: "ta", style: "color:#8795aa" }, future ? " " : "–")
-  : el("div", { className: "ta " + (x.abs ? "" : x.bad ? "bad" : "good") }, x.abs ? el("span", { className: "abs" }, x.t) : x.t);
+  : el("div", { className: "ta " + (x.abs ? "" : x.bad ? "bad" : "good") }, x.abs ? el("span", { className: "abs" }, x.t) : x.t + (x.fix ? " ✎" : ""));
 const dotEl = inf => inf.wait ? el("span", { className: "dot" }, " ⋯") : null;
 
 const app = (c, ...k) => c.append(...k.filter(x => x !== null && x !== undefined && x !== false));
@@ -497,8 +509,8 @@ function legend() {
   return el("div", { className: "legend" }, i("#a9c6f2", "IN/OUT scheduled", "เวลาตามตาราง"), i("#3a79d6", "Saturday", "เสาร์"),
     i("#7c4dcc", "Half day (A = off in the afternoon, B = off in the morning)", "ครึ่งวัน"), i("#ffd400", "OFF = day off", "วันหยุด"), i("#ffb866", "Leave", "ลา"),
     i("#e60000", "Closed Day", "วันหยุดทำการ"), i("#f9c9c6", "Absent", "ขาด"),
-    el("span", null, "TIME: ", el("b", { className: "good" }, "green"), " on time · ", el("b", { className: "bad" }, "red"), " late / early out · ", el("b", { className: "dot" }, "⋯"), " pending",
-      el("small", { className: "th" }, "เขียว ตรงเวลา · แดง สาย/ออกก่อน · ⋯ รออนุมัติ")));
+    el("span", null, "TIME: ", el("b", { className: "good" }, "green"), " on time · ", el("b", { className: "bad" }, "red"), " late / early out · ", el("b", { className: "dot" }, "⋯"), " pending · ", el("b", null, "✎"), " corrected time",
+      el("small", { className: "th" }, "เขียว ตรงเวลา · แดง สาย/ออกก่อน · ⋯ รออนุมัติ · ✎ แก้ไขเวลาแล้ว")));
 }
 
 function sheetTable(data, o) {
@@ -543,7 +555,7 @@ function sheetTable(data, o) {
       add(0, el("td", { className: cls + (f.note ? " hn" : "") + (f.plan === "B" ? " hp" : "") }, pl("B"), sin, wait, f.note ? el("span", { className: "nt" }, f.note) : null));
       add(2, el("td", { className: cls + (f.lvLabel ? " hn" : "") + (f.plan === "A" ? " hp" : "") }, pl("A"), sout, f.lvLabel ? el("span", { className: "nt" }, lvShort(f.lvLabel)) : null));
       const act = x => !x ? el("td", { className: "a empty" }, f.future ? "" : "–")
-        : x.abs ? el("td", { className: "a abs" }, "Absent") : el("td", { className: "a " + (x.bad ? "b" : "g") }, x.t);
+        : x.abs ? el("td", { className: "a abs" }, "Absent") : el("td", { className: "a " + (x.bad ? "b" : "g") }, x.t + (x.fix ? " ✎" : ""));
       add(1, act(f.in)); add(3, act(f.out));
     }
     R.forEach(r => body.append(r));
@@ -616,7 +628,7 @@ function statNums(p, month) {
     if (f.worked) n.work++;
     if (f.in && f.in.bad) n.late++;
     if (f.out && f.out.bad) n.early++;
-    if (f.in && f.in.abs) n.abs++;
+    if (f.in && f.in.abs && f.out && f.out.abs) n.abs++;
     n.leave += f.k === "leave" ? 1 : f.lvLabel ? 0.5 : 0;
   });
   return n;
@@ -657,6 +669,19 @@ function personView(p, month, onCell) {
     stats(p, month), monthCal(p, month, onCell), legend());
 }
 
+// รายการลา / สลับวันหยุด / ขอแก้ไขเวลา ของวันนั้น พร้อมเหตุผลที่กรอกไว้ (ใช้ในหน้าต่างรายละเอียดวัน ทุกบัญชี)
+function dayRequests(day) {
+  return (day.rs || []).map(x => {
+    const half = x.p === "AM" ? "AM Leave" : x.p === "PM" ? "PM Leave" : "full day";
+    const head = x.k === "timefix" ? "Time Correction — " + (x.t === "IN" ? "Check In" : "Check Out") + " → " + x.tm
+      : x.k === "swap" ? (x.work ? "Work instead (day-off change)" : "Day off (day-off change)") + (x.p !== "F" ? " · " + (x.p === "AM" ? "morning" : "afternoon") : "")
+      : lvEn(x.t) + " · " + half;
+    return el("div", { style: "margin:4px 0;padding:6px 8px;background:#f4f7fb;border-radius:8px" },
+      el("b", null, head), el("span", { className: x.w ? "dot" : "good", style: "margin-left:6px;font-size:.85em" }, x.w ? "⋯ Pending approval" : "✓ Approved"),
+      x.r ? el("div", null, "Reason: " + x.r) : null, x.sent ? el("small", { className: "th" }, "Sent " + x.sent) : null);
+  });
+}
+
 // รายละเอียดวัน (พนักงานดูอย่างเดียว)
 function showDay(p, ds, day) {
   const f = info(day, ds), d = $("dlg");
@@ -666,15 +691,16 @@ function showDay(p, ds, day) {
   d.replaceChildren(...[el("h3", null, thDate(ds)),
     row("Status:", (names[f.k] || "") + (f.label && f.k !== "off" ? " (" + lvEn(f.label) + ")" : "") + (f.plan ? " · " + (f.plan === "A" ? "PM Leave" : "AM Leave") : "")),
     row("Scheduled:", f.sched),
-    row("Check-in:", f.in ? f.in.t + (f.in.abs ? "" : f.in.bad ? " (late)" : " (on time)") : ""),
-    row("Check-out:", f.out ? f.out.t + (f.out.bad ? " (left early)" : " (on time)") : ""),
-    row("Note:", f.note), row("Leave:", f.lvLabel ? lvEn(f.lvLabel) : ""), row("Request:", f.wait ? "⋯ Pending approval" : ""),
+    row("Check-in:", f.in ? f.in.t + (f.in.abs ? "" : f.in.bad ? " (late)" : " (on time)") + (f.in.fix ? " ✎ corrected" : "") : ""),
+    row("Check-out:", f.out ? f.out.t + (f.out.abs ? "" : f.out.bad ? " (left early)" : " (on time)") + (f.out.fix ? " ✎ corrected" : "") : ""),
+    row("Note:", f.note), ...(((day.rs || []).length) ? [el("p", { style: "margin:10px 0 2px" }, el("b", null, "Requests & reasons ")), ...dayRequests(day)] : []),
     el("div", { className: "row", style: "margin-top:10px" }, btn("Close", "soft", () => d.close()))].filter(Boolean));
   d.showModal();
 }
 
 // ===== คำขอ =====
 function describe(r) {
+  if (r.kind === "timefix") return thDate(r.slots[0].d) + " · " + (r.type === "IN" ? "Check In" : "Check Out") + " → " + r.slots[0].t;
   const part = x => x.p === "F" ? "full day" : r.kind === "leave" ? (x.p === "PM" ? "PM Leave" : "AM Leave") : x.p === "AM" ? "morning" : "afternoon";
   const s = x => thDate(x.d) + " " + part(x);
   if (r.kind === "leave") return r.slots.map(s).join(", ");
@@ -684,7 +710,7 @@ function describe(r) {
 function reqCard(r, ...actions) {
   const cls = r.status === "รออนุมัติ" ? "w" : r.status === "อนุมัติ" ? "y" : "n", st = ST[r.status] || [r.status, ""];
   return el("div", { className: "item" },
-    el("b", null, (r.kind === "swap" ? "Day-off swap" : lvEn(r.type)) + " · " + r.amount + " day(s) "), el("span", { className: "tag " + cls }, (cls === "w" ? "⋯ " : "") + st[0]),
+    el("b", null, r.kind === "timefix" ? "Time Correction" : (r.kind === "swap" ? "Day-off swap" : lvEn(r.type)) + " · " + r.amount + " day(s) "), el("span", { className: "tag " + cls }, (cls === "w" ? "⋯ " : "") + st[0]),
     el("div", null, describe(r)), r.reason && el("small", null, "Reason: " + r.reason),
     r.alone && r.alone.length ? el("div", { className: "warn" }, "⚠️ " + r.alone.map(dayEn).map(x => tm(x).split(" · ")[0]).join(" / ")) : null,
     actions.length ? el("div", { className: "row", style: "margin-top:6px" }, ...actions) : null);
@@ -753,11 +779,21 @@ $("swapForm").onsubmit = e => {
   e.preventDefault();
   submit({ action: "swap", offs: readSlots("offs"), works: readSlots("works"), reason: $("sreason").value }, resetSwap);
 };
+$("fixForm").onsubmit = async e => {
+  e.preventDefault();
+  if (!$("fixReason").value.trim()) return say("Enter a reason · กรอกเหตุผล");
+  if ($("fixDate").value > todayStr()) return say("Choose valid dates · เลือกวันที่ให้ถูกต้อง");
+  const res = await api({ action: "timefix", date: $("fixDate").value, type: $("fixType").value, time: $("fixTime").value, reason: $("fixReason").value });
+  if (!res) return;
+  const text = tm(res.message);
+  $("fixForm").reset(); $("fixDate").max = todayStr();
+  if (!applyFresh(res)) await reload(); say(text);
+};
 document.querySelectorAll("#lseg button").forEach(b => b.onclick = () => showLeavePage(b.dataset.p));
 function showLeavePage(p) {
-  leavePage = p;
+  leavePage = p; $("fixDate").max = todayStr();
   document.querySelectorAll("#lseg button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
-  ["req", "swap", "mine"].forEach(k => $("p-" + k).hidden = k !== p);
+  ["req", "swap", "fix", "mine"].forEach(k => $("p-" + k).hidden = k !== p);
 }
 const card = (...kids) => el("div", { className: "card" }, ...kids);
 const fold = (title, ...kids) => el("div", { className: "card" }, el("details", { id: "f-" + title[0], open: openFolds.has(title[0]),
@@ -776,10 +812,11 @@ function editCell(p, date, day) {
   const why = el("input", { value: day.ipReason || "", maxLength: 100, placeholder: "e.g. off-site training, working on Sunday" });
   const whyBox = field(["Reason for skipping the IP check (required)", "เหตุผลที่ไม่ตรวจ IP"], why);
   whyBox.hidden = !noip.checked; noip.onchange = () => { whyBox.hidden = !noip.checked; };
-  const rec = k => day[k] ? el("p", null, (k === "in" ? "In " : "Out ") + day[k].time + " (" + (AST[day[k].status] || day[k].status) + ") ",
+  const rec = k => day[k] ? el("p", null, (k === "in" ? "In " : "Out ") + day[k].time + (day[k].fix ? " ✎" : "") + " (" + (AST[day[k].status] || day[k].status) + ") ",
     /^https:\/\/drive\.google\.com\//.test(day[k].url) ? el("a", { href: day[k].url, target: "_blank", rel: "noopener" }, "Adjust", el("small", { className: "th", style: "margin-left:6px" }, "ปรับแก้ไขวันนี้")) : "") : null;
   d.oncancel = null;
   d.replaceChildren(...[el("h3", null, (p.nick || p.name) + " · " + thDate(date)), rec("in"), rec("out"),
+    ...(((day.rs || []).length) ? [el("p", { style: "margin:10px 0 2px" }, el("b", null, "Requests & reasons ")), ...dayRequests(day)] : []),
     field(["Adjust this day", "ปรับตารางวันนี้"], mode), field(["Note in table", "โน้ตในตาราง"], note),
     el("label", { style: "display:flex;gap:8px;align-items:flex-start;margin-top:10px" }, noip,
       el("span", null, "Allow check-in/out without the shop IP check on this day",
@@ -804,7 +841,7 @@ function editEmp(e) {
   const boxes = days.map((t, i) => el("input", { type: "checkbox", value: String(i + 1), checked: off.includes(String(i + 1)), style: "width:auto" }));
   d.oncancel = null;
   d.replaceChildren(el("h3", null, isNew ? "Add employee" : "Edit " + e.name),
-    field(["Username", "ชื่อผู้ใช้"], f.name), field(["First name & Last name", "ชื่อ-นามสกุล"], f.full), field(["Position", "ตำแหน่ง"], f.position), field(["PIN (employees: 6 digits · manager: 8+ characters)", "รหัส"], f.pin),
+    field(["Username", "ชื่อผู้ใช้"], f.name), field(["First name & Last name", "ชื่อ-นามสกุล"], f.full), field(["Position", "ตำแหน่ง"], f.position), field(["Password (employees: 6 digits · manager: 8+ characters)", "รหัส"], f.pin),
     lab("Weekly days off", "วันหยุดประจำสัปดาห์", el("div", null, ...boxes.map((b, i) => el("span", { style: "margin-right:8px;white-space:nowrap" }, b, days[i])))),
     el("div", { className: "row" }, field(["Employment Start", "วันที่เข้าทำงาน"], f.start), field(["Employment End", "วันสิ้นสุดสถานะพนักงาน"], f.end)),
     el("div", { className: "row" }, field(["Sick Leave (Day/Year)", "ลาป่วย (วัน/ปี)"], f.sick), field(["Personal Leave (Day/Year)", "ลากิจ (วัน/ปี)"], f.personal), field(["Annual Leave (Day/Year)", "ลาพักร้อน (วัน/ปี)"], f.vacation)),
@@ -823,8 +860,8 @@ const DCOL = ["#c00000", "#ffc000", "#ff8fd0", "#3ea34b", "#ff8a1f", "#4a8af4", 
 let reqTab = "pending", sumMode = "plan", sumPick = null;
 
 // ---------- Requests ----------
-const CATS = ["Sick leave", "Personal leave", "Vacation", "Other leave", "Day-off Swap"];
-const catOf = r => r.kind === "swap" ? "Day-off Swap" : LV[r.type] && r.type !== "ลาอื่นๆ" ? LV[r.type][0] : "Other leave";
+const CATS = ["Time Correction", "Sick leave", "Personal leave", "Vacation", "Other leave", "Day-off Swap"];
+const catOf = r => r.kind === "timefix" ? "Time Correction" : r.kind === "swap" ? "Day-off Swap" : LV[r.type] && r.type !== "ลาอื่นๆ" ? LV[r.type][0] : "Other leave";
 function renderRequests() {
   const b = boss, box = $("reqView"); if (!b) return;
   const all = b.pending.concat(b.requests).sort((x, y) => y.sent < x.sent ? -1 : y.sent > x.sent ? 1 : 0);
@@ -912,7 +949,7 @@ function noteOf(day, f) {
   const out = [];
   (day.rs || []).forEach(x => {
     const half = x.p === "AM" ? " (ครึ่งวันเช้า)" : x.p === "PM" ? " (ครึ่งวันบ่าย)" : "";
-    const head = x.k === "swap" ? (x.work ? "มาทำงานแทน" : "สลับวันหยุด") : x.t + half;
+    const head = x.k === "timefix" ? "แก้ไขเวลา" + (x.t === "IN" ? "เข้างาน" : "ออกงาน") + " " + x.tm : x.k === "swap" ? (x.work ? "มาทำงานแทน" : "สลับวันหยุด") : x.t + half;
     out.push(head + (x.r ? " - " + x.r : "") + (x.w ? " (รออนุมัติ)" : ""));
   });
   if (f.k === "hol" && f.label) out.push(f.label);
@@ -938,9 +975,9 @@ function actualPage(p, b, onRow) {
     else if (f.k === "off" || f.k === "hol") r = tr("", dc, dt, el("td", { colspan: 4, style: "background:" + col }), nt);
     else {
       const si = day.in ? (f.sched ? (f.in.bad ? ["สาย", "r"] : ["ตรงเวลา", "g"]) : ["ทำงานวันหยุด", "g"]) : f.in && f.in.abs ? ["ขาด", "r"] : ["", ""];
-      const so = day.out ? (f.sched ? (f.out.bad ? ["ออกก่อนเวลา", "r"] : ["ออกตรงเวลา", "g"]) : ["ทำงานวันหยุด", "g"]) : ["", ""];
-      r = tr("", dc, dt, el("td", null, hm(day.in && day.in.time)), el("td", { className: si[1] }, si[0]),
-        el("td", null, hm(day.out && day.out.time)), el("td", { className: so[1] }, so[0]), nt);
+      const so = day.out ? (f.sched ? (f.out.bad ? ["ออกก่อนเวลา", "r"] : ["ออกตรงเวลา", "g"]) : ["ทำงานวันหยุด", "g"]) : f.out && f.out.abs ? ["ขาด", "r"] : ["", ""];
+      r = tr("", dc, dt, el("td", null, hm(day.in && day.in.time) + (day.in && day.in.fix ? " ✎" : "")), el("td", { className: si[1] }, si[0]),
+        el("td", null, hm(day.out && day.out.time) + (day.out && day.out.fix ? " ✎" : "")), el("td", { className: so[1] }, so[0]), nt);
     }
     if (onRow && f.k !== "na") { r.classList.add("click"); r.onclick = () => onRow(p, ds, day); }
     return r;
@@ -1199,11 +1236,11 @@ function settingsView() {
   const op = el("input", { type: "password", inputMode: "numeric", maxLength: 6, autocomplete: "off" });
   const np = el("input", { type: "password", inputMode: "numeric", maxLength: 6, autocomplete: "off" });
   const cp = el("input", { type: "password", inputMode: "numeric", maxLength: 6, autocomplete: "off" });
-  const pin = card(el("h3", null, "Change PIN ", el("small", { className: "th" }, "เปลี่ยนรหัส PIN")),
-    lab("Current PIN", "PIN เดิม", op), lab("New PIN (6 digits, not starting with 0)", "PIN ใหม่", np), lab("Confirm new PIN", "ยืนยัน PIN ใหม่", cp),
-    btn("Change PIN · เปลี่ยน PIN", "navy block", async () => {
-      if (!/^[1-9]\d{5}$/.test(np.value)) return say("New PIN must be 6 digits and not start with 0 · PIN ต้องมี 6 หลัก");
-      if (np.value !== cp.value) return say("The new PINs do not match · PIN ใหม่ไม่ตรงกัน");
+  const pin = card(el("h3", null, "Change Password ", el("small", { className: "th" }, "เปลี่ยนรหัสผ่าน")),
+    lab("Current Password", "รหัสผ่านเดิม", op), lab("New Password (6 digits, not starting with 0)", "รหัสผ่านใหม่", np), lab("Confirm new Password", "ยืนยันรหัสผ่านใหม่", cp),
+    btn("Change Password · เปลี่ยนรหัสผ่าน", "navy block", async () => {
+      if (!/^[1-9]\d{5}$/.test(np.value)) return say("New Password must be 6 digits and not start with 0 · รหัสผ่านต้องมี 6 หลัก");
+      if (np.value !== cp.value) return say("The new passwords do not match · รหัสผ่านใหม่ไม่ตรงกัน");
       if (await api({ action: "changePin", oldPin: op.value, newPin: np.value })) { session.pin = np.value; op.value = np.value = cp.value = ""; }
     }));
 
